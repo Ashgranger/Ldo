@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Ludo Kingdom</string>
+    <string name="tagline">Classic Royal Board Game</string>
+    <string name="stage_badge">STAGE 1 • LOCAL PLAY</string>
+    <string name="coming_soon">Coming Soon</string>
+    <string name="coming_soon_message">Online Play with Friends, private rooms, and matchmaking are coming in Stage 2! Enjoy Computer Mode and Local Multiplayer right now.</string>
+    <string name="no_login_note">Offline local guest • No login or cloud sync • Virtual coins have no monetary value.</string>
+</resources>
