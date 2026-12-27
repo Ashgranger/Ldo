@@ -1,0 +1,121 @@
+{
+  "project_info": {
+    "project_number": "55436791553",
+    "project_id": "gen-lang-client-0526210891",
+    "storage_bucket": "gen-lang-client-0526210891.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:55436791553:android:134c0f744d446d955f5500",
+        "android_client_info": {
+          "package_name": "com.aistudio.ludopeak.xkwqrv"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "55436791553-3nh7a33de5bms1obqjkhgjkdi3vhjeie.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.ludopeak.xkwqrv",
+            "certificate_hash": "69689a78ac2ce60cc681a33943ef86addc7375d7"
+          }
+        },
+        {
+          "client_id": "55436791553-h1641uohitvs1cdb6a5ssfpqre01p7fd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0VTnJrTcoNjykt2YI9j5AQE6R15NQKWc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "55436791553-h1641uohitvs1cdb6a5ssfpqre01p7fd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:55436791553:android:fcb429fac7fe465c5f5500",
+        "android_client_info": {
+          "package_name": "com.ashgranger.fevro"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "55436791553-4rnpoh7eausc66kudsfed6r6a6og8jvn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ashgranger.fevro",
+            "certificate_hash": "c247d3fa90a5675f7a02a9b4c0a11504a6505acc"
+          }
+        },
+        {
+          "client_id": "55436791553-h1641uohitvs1cdb6a5ssfpqre01p7fd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0VTnJrTcoNjykt2YI9j5AQE6R15NQKWc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "55436791553-h1641uohitvs1cdb6a5ssfpqre01p7fd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:55436791553:android:be1769558fbc05b15f5500",
+        "android_client_info": {
+          "package_name": "com.ludopeak.game"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "55436791553-v7uij4rccs11hnege5q642c3agujj4ft.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ludopeak.game",
+            "certificate_hash": "69689a78ac2ce60cc681a33943ef86addc7375d7"
+          }
+        },
+        {
+          "client_id": "55436791553-h1641uohitvs1cdb6a5ssfpqre01p7fd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0VTnJrTcoNjykt2YI9j5AQE6R15NQKWc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "55436791553-h1641uohitvs1cdb6a5ssfpqre01p7fd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

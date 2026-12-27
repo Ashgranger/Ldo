@@ -24,32 +24,33 @@ android {
     // Configure AdMob App ID via ADMOB_APP_ID env var / GitHub Secret (defaults to Google test App ID
     // until your matching ca-app-pub-7791872576574413~... App ID is supplied).
     manifestPlaceholders["admobAppId"] = System.getenv("ADMOB_APP_ID")
+      ?.trim()
       ?.takeIf { it.isNotBlank() }
       ?: "ca-app-pub-3940256099942544~3347511713"
     buildConfigField(
       "String",
       "ADMOB_BANNER_UNIT_ID",
-      "\"${System.getenv("ADMOB_BANNER_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/7994064022"}\"",
+      "\"${System.getenv("ADMOB_BANNER_UNIT_ID")?.trim()?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/7994064022"}\"",
     )
     buildConfigField(
       "String",
       "ADMOB_INTERSTITIAL_UNIT_ID",
-      "\"${System.getenv("ADMOB_INTERSTITIAL_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/2578085811"}\"",
+      "\"${System.getenv("ADMOB_INTERSTITIAL_UNIT_ID")?.trim()?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/2578085811"}\"",
     )
     buildConfigField(
       "String",
       "ADMOB_REWARDED_UNIT_ID",
-      "\"${System.getenv("ADMOB_REWARDED_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/5068838586"}\"",
+      "\"${System.getenv("ADMOB_REWARDED_UNIT_ID")?.trim()?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/5068838586"}\"",
     )
     buildConfigField(
       "String",
       "ADMOB_REWARDED_INTERSTITIAL_UNIT_ID",
-      "\"${System.getenv("ADMOB_REWARDED_INTERSTITIAL_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/1213354055"}\"",
+      "\"${System.getenv("ADMOB_REWARDED_INTERSTITIAL_UNIT_ID")?.trim()?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/1213354055"}\"",
     )
     buildConfigField(
       "String",
       "ADMOB_NATIVE_UNIT_ID",
-      "\"${System.getenv("ADMOB_NATIVE_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/9454806157"}\"",
+      "\"${System.getenv("ADMOB_NATIVE_UNIT_ID")?.trim()?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/9454806157"}\"",
     )
   }
 

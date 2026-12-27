@@ -64,7 +64,7 @@ jobs:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
           if [ ! -f "app/google-services.json" ]; then
-            echo "::error::app/google-services.json is missing. Firebase Auth and Firestore will not work."
+            echo "::error::app/google-services.json is missing. Commit app/google-services.json so Firebase initializes in release builds."
             exit 1
           fi
           if ! grep -q '"com.ludopeak.game"' app/google-services.json; then
@@ -75,14 +75,19 @@ jobs:
             echo "::error::app/src/main/res/values/firebase_applet_config.xml is missing firestore_database_id."
             exit 1
           fi
-          if [ -z "$ADMOB_APP_ID" ]; then
+          CLEAN_ADMOB_APP_ID="$(printf '%s' "$ADMOB_APP_ID" | tr -d '[:space:]')"
+          if [ -z "$CLEAN_ADMOB_APP_ID" ]; then
             echo "::warning::ADMOB_APP_ID GitHub Secret is not set; APK will fall back to Google's test App ID paired with live ad unit IDs. Add ADMOB_APP_ID (ca-app-pub-7791872576574413~XXXXXXXXXX) in GitHub Secrets before releasing."
-          elif [ "$ADMOB_APP_ID" = "ca-app-pub-3940256099942544~3347511713" ]; then
+          elif [ "$CLEAN_ADMOB_APP_ID" = "ca-app-pub-3940256099942544~3347511713" ]; then
             echo "::warning::ADMOB_APP_ID is set to Google's sample test App ID. Replace it with your live ca-app-pub-7791872576574413~XXXXXXXXXX App ID before releasing."
-          elif ! printf '%s' "$ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{10}$'; then
-            echo "::error::ADMOB_APP_ID has an invalid format. Expected ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX (note the ~ separator)."
+          elif printf '%s' "$CLEAN_ADMOB_APP_ID" | grep -q '/'; then
+            echo "::error::ADMOB_APP_ID contains '/' (an Ad Unit ID). Set ADMOB_APP_ID to your AdMob App ID using '~' (ca-app-pub-7791872576574413~XXXXXXXXXX)."
+            exit 1
+          elif ! printf '%s' "$CLEAN_ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{10,20}~[0-9]{8,15}$'; then
+            echo "::error::ADMOB_APP_ID has an invalid format. Expected ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX (with a '~' separator)."
             exit 1
           fi
+          echo "Firebase and AdMob config verified for com.ludopeak.game."
 
       - name: Check release keystore secrets
         id: release_secrets
@@ -136,7 +141,7 @@ jobs:
             exit 1
           fi
           FINGERPRINTS="$(keytool -list -v -alias upload -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" -storepass:env STORE_PASSWORD 2>/dev/null | grep -E '^\s*(SHA1|SHA256):' | tr '\n' ' ' | sed 's/  */ /g')"
-          echo "::notice::Ensure these release keystore fingerprints are registered in Firebase Console (com.ludopeak.game) for Google Sign-In: ${FINGERPRINTS}"
+          echo "::notice::Optional Google Sign-In only: if you use Firebase login/cloud sync in release later, register these SHA fingerprints in Firebase Console (com.ludopeak.game): ${FINGERPRINTS}"
 
       - name: Build Signed Release APK
         if: >-

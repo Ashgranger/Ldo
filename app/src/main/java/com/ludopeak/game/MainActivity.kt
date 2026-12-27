@@ -16,16 +16,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ludopeak.game.ads.AdManager
-import com.ludopeak.game.cloud.attemptAutoSignIn
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -99,7 +96,6 @@ fun LudoKingdomApp(
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
-    val coroutineScope = rememberCoroutineScope()
     val isRewardedAdReady by adManager.isRewardedReady.collectAsStateWithLifecycle()
     val isRewardedInterstitialReady by adManager.isRewardedInterstitialReady.collectAsStateWithLifecycle()
 
@@ -117,18 +113,6 @@ fun LudoKingdomApp(
     LaunchedEffect(state.isOnline, state.currentScreen != LudoScreen.SPLASH) {
         if (state.isOnline && state.currentScreen != LudoScreen.SPLASH) {
             adManager.preloadAds(context, isOnline = true)
-            val cm = runCatching { CredentialManager.create(context) }.getOrNull()
-            if (cm != null && state.cloudUserEmail == null) {
-                attemptAutoSignIn(
-                    context = context,
-                    credentialManager = cm,
-                    scope = coroutineScope,
-                    onAuthSuccess = {
-                        vm.onCloudAuthChanged(runCatching { Firebase.auth.currentUser?.email }.getOrNull())
-                    },
-                    onUnauthenticated = {},
-                )
-            }
         }
     }
 
