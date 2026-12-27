@@ -12,10 +12,38 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Keep line number information for readable release crash stack traces.
+-keepattributes SourceFile,LineNumberTable
+-keepattributes Signature,RuntimeVisibleAnnotations,AnnotationDefault,*Annotation*
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Firestore/Auth data models and @Keep-annotated classes.
+-keep class androidx.annotation.Keep
+-keep @androidx.annotation.Keep class * { *; }
+-keep class com.ludopeak.game.cloud.** { *; }
+
+# Firebase Firestore & Auth reflection/serialization.
+-keepclassmembers class * {
+    @com.google.firebase.firestore.DocumentId *;
+    @com.google.firebase.firestore.ServerTimestamp *;
+    @com.google.firebase.firestore.PropertyName *;
+}
+-dontwarn com.google.firebase.**
+
+# Credential Manager & Google Identity Services (Google Sign-In).
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class com.google.android.gms.auth.** { *; }
+-dontwarn androidx.credentials.**
+
+# Google Mobile Ads (AdMob).
+-keep public class com.google.android.gms.ads.** { public *; }
+-keep public class com.google.ads.** { public *; }
+-dontwarn com.google.android.gms.ads.**
+
+# Moshi reflection / generated adapters.
+-keep class com.squareup.moshi.** { *; }
+-keepclasseswithmembers class * {
+    @com.squareup.moshi.FromJson <methods>;
+    @com.squareup.moshi.ToJson <methods>;
+}
+

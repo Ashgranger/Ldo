@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 24 &&
+             data.avatarId is int && data.avatarId >= 0 && data.avatarId <= 20 &&
+             data.accentFrameId is int && data.accentFrameId >= 0 && data.accentFrameId <= 10 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 100000000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 100000000 &&
+             data.level is int && data.level >= 1 && data.level <= 1000 &&
+             data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 10000 &&
+             data.totalDailyClaims is int && data.totalDailyClaims >= 0 && data.totalDailyClaims <= 100000 &&
+             data.totalWins is int && data.totalWins >= 0 && data.totalWins <= 1000000 &&
+             data.totalMatches is int && data.totalMatches >= 0 && data.totalMatches <= 1000000 &&
+             data.totalCaptures is int && data.totalCaptures >= 0 && data.totalCaptures <= 10000000 &&
+             data.totalSixes is int && data.totalSixes >= 0 && data.totalSixes <= 10000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMatch(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.winnerName is string && data.winnerName.size() >= 1 && data.winnerName.size() <= 40 &&
+             data.winnerColor in ['RED', 'GREEN', 'YELLOW', 'BLUE'] &&
+             data.mode in ['COMPUTER', 'LOCAL'] &&
+             data.totalTurns is int && data.totalTurns >= 0 && data.totalTurns <= 100000 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 864000 &&
+             data.coinsAwarded is int && data.coinsAwarded >= 0 && data.coinsAwarded <= 100000 &&
+             data.xpAwarded is int && data.xpAwarded >= 0 && data.xpAwarded <= 100000 &&
+             data.humanWon is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'nickname', 'avatarId', 'accentFrameId',
+                         'coins', 'xp', 'level', 'dailyStreak', 'totalDailyClaims',
+                         'totalWins', 'totalMatches', 'totalCaptures', 'totalSixes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nickname', 'avatarId', 'accentFrameId',
+                         'coins', 'xp', 'level', 'dailyStreak', 'totalDailyClaims',
+                         'totalWins', 'totalMatches', 'totalCaptures', 'totalSixes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProfile(incoming(), userId);
+
+      allow update: if isValidProfile(incoming(), userId) &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nickname', 'avatarId', 'accentFrameId',
+                         'coins', 'xp', 'level', 'dailyStreak', 'totalDailyClaims',
+                         'totalWins', 'totalMatches', 'totalCaptures', 'totalSixes',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /matches/{matchId} {
+        allow get: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(matchId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'winnerName', 'winnerColor', 'mode',
+                           'totalTurns', 'durationSeconds', 'coinsAwarded',
+                           'xpAwarded', 'humanWon', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'winnerName', 'winnerColor', 'mode',
+                           'totalTurns', 'durationSeconds', 'coinsAwarded',
+                           'xpAwarded', 'humanWon', 'createdAt'
+                         ]) &&
+                         isValidMatch(incoming(), userId);
+
+        // Match records are immutable historical logs; owners may only create or delete them.
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+      }
+    }
+  }
+}

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Ludo Kingdom"
+rootProject.name = "Ludo Peak"
 
 include(":app")

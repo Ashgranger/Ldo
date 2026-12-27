@@ -59,6 +59,31 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Verify Firebase & AdMob config
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+        run: |
+          if [ ! -f "app/google-services.json" ]; then
+            echo "::error::app/google-services.json is missing. Firebase Auth and Firestore will not work."
+            exit 1
+          fi
+          if ! grep -q '"com.ludopeak.game"' app/google-services.json; then
+            echo "::error::app/google-services.json does not contain a client entry for com.ludopeak.game."
+            exit 1
+          fi
+          if [ ! -f "app/src/main/res/values/firebase_applet_config.xml" ] || ! grep -q 'firestore_database_id' app/src/main/res/values/firebase_applet_config.xml; then
+            echo "::error::app/src/main/res/values/firebase_applet_config.xml is missing firestore_database_id."
+            exit 1
+          fi
+          if [ -z "$ADMOB_APP_ID" ]; then
+            echo "::warning::ADMOB_APP_ID GitHub Secret is not set; APK will fall back to Google's test App ID paired with live ad unit IDs. Add ADMOB_APP_ID (ca-app-pub-7791872576574413~XXXXXXXXXX) in GitHub Secrets before releasing."
+          elif [ "$ADMOB_APP_ID" = "ca-app-pub-3940256099942544~3347511713" ]; then
+            echo "::warning::ADMOB_APP_ID is set to Google's sample test App ID. Replace it with your live ca-app-pub-7791872576574413~XXXXXXXXXX App ID before releasing."
+          elif ! printf '%s' "$ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{10}$'; then
+            echo "::error::ADMOB_APP_ID has an invalid format. Expected ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX (note the ~ separator)."
+            exit 1
+          fi
+
       - name: Check release keystore secrets
         id: release_secrets
         env:
@@ -78,26 +103,40 @@ jobs:
 
       - name: Build Debug APK
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_UNIT_ID: ${{ secrets.ADMOB_BANNER_UNIT_ID }}
+          ADMOB_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_UNIT_ID }}
+          ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
+          ADMOB_REWARDED_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_REWARDED_INTERSTITIAL_UNIT_ID }}
+          ADMOB_NATIVE_UNIT_ID: ${{ secrets.ADMOB_NATIVE_UNIT_ID }}
         run: ./gradlew :app:assembleDebug --stacktrace
 
       - name: Upload Debug APK artifact
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
         uses: actions/upload-artifact@v4
         with:
-          name: ludo-kingdom-debug-apk
+          name: ludo-peak-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Decode release keystore
+      - name: Decode & verify release keystore
         if: >-
           steps.release_secrets.outputs.available == 'true' &&
           (github.event_name == 'push' ||
            (github.event_name == 'workflow_dispatch' && github.event.inputs.build_type != 'debug'))
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
-          echo "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$GITHUB_WORKSPACE/my-upload-key.jks"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$GITHUB_WORKSPACE/my-upload-key.jks"
+          if ! keytool -list -alias upload -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" -storepass:env STORE_PASSWORD >/dev/null 2>&1; then
+            echo "::error::Release keystore does not contain alias 'upload' or STORE_PASSWORD is invalid."
+            exit 1
+          fi
+          FINGERPRINTS="$(keytool -list -v -alias upload -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" -storepass:env STORE_PASSWORD 2>/dev/null | grep -E '^\s*(SHA1|SHA256):' | tr '\n' ' ' | sed 's/  */ /g')"
+          echo "::notice::Ensure these release keystore fingerprints are registered in Firebase Console (com.ludopeak.game) for Google Sign-In: ${FINGERPRINTS}"
 
       - name: Build Signed Release APK
         if: >-
@@ -108,6 +147,12 @@ jobs:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_UNIT_ID: ${{ secrets.ADMOB_BANNER_UNIT_ID }}
+          ADMOB_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_UNIT_ID }}
+          ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
+          ADMOB_REWARDED_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_REWARDED_INTERSTITIAL_UNIT_ID }}
+          ADMOB_NATIVE_UNIT_ID: ${{ secrets.ADMOB_NATIVE_UNIT_ID }}
         run: ./gradlew :app:assembleRelease --stacktrace
 
       - name: Upload Signed Release APK artifact
@@ -117,7 +162,7 @@ jobs:
            (github.event_name == 'workflow_dispatch' && github.event.inputs.build_type != 'debug'))
         uses: actions/upload-artifact@v4
         with:
-          name: ludo-kingdom-release-apk
+          name: ludo-peak-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30

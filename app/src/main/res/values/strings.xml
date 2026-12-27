@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Ludo Kingdom</string>
-    <string name="tagline">Classic Royal Board Game</string>
+    <string name="app_name">Ludo Peak</string>
+    <string name="tagline">Classic Peak Board Game</string>
     <string name="stage_badge">STAGE 1 • LOCAL PLAY</string>
     <string name="coming_soon">Coming Soon</string>
     <string name="coming_soon_message">Online Play with Friends, private rooms, and matchmaking are coming in Stage 2! Enjoy Computer Mode and Local Multiplayer right now.</string>

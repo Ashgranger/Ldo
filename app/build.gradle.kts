@@ -9,17 +9,48 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.ludopeak.game"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.example"
+    applicationId = "com.ludopeak.game"
     minSdk = 24
     targetSdk = 37
     versionCode = 1
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Configure AdMob App ID via ADMOB_APP_ID env var / GitHub Secret (defaults to Google test App ID
+    // until your matching ca-app-pub-7791872576574413~... App ID is supplied).
+    manifestPlaceholders["admobAppId"] = System.getenv("ADMOB_APP_ID")
+      ?.takeIf { it.isNotBlank() }
+      ?: "ca-app-pub-3940256099942544~3347511713"
+    buildConfigField(
+      "String",
+      "ADMOB_BANNER_UNIT_ID",
+      "\"${System.getenv("ADMOB_BANNER_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/7994064022"}\"",
+    )
+    buildConfigField(
+      "String",
+      "ADMOB_INTERSTITIAL_UNIT_ID",
+      "\"${System.getenv("ADMOB_INTERSTITIAL_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/2578085811"}\"",
+    )
+    buildConfigField(
+      "String",
+      "ADMOB_REWARDED_UNIT_ID",
+      "\"${System.getenv("ADMOB_REWARDED_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/5068838586"}\"",
+    )
+    buildConfigField(
+      "String",
+      "ADMOB_REWARDED_INTERSTITIAL_UNIT_ID",
+      "\"${System.getenv("ADMOB_REWARDED_INTERSTITIAL_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/1213354055"}\"",
+    )
+    buildConfigField(
+      "String",
+      "ADMOB_NATIVE_UNIT_ID",
+      "\"${System.getenv("ADMOB_NATIVE_UNIT_ID")?.takeIf { it.isNotBlank() } ?: "ca-app-pub-7791872576574413/9454806157"}\"",
+    )
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -108,15 +139,12 @@ dependencies {
   implementation(libs.coil.compose)
   // implementation(libs.converter.moshi)
   // implementation(libs.firebase.ai)
-  // Uncomment to use Firestore:
-  // implementation(libs.firebase.firestore)
+  implementation(libs.firebase.firestore)
 
-  // Uncomment ALL FOUR of the following dependencies together to use Firebase Auth and Google
-  // Sign-In via Credential Manager:
-  // implementation(libs.firebase.auth)
-  // implementation(libs.androidx.credentials)
-  // implementation(libs.androidx.credentials.play.services)
-  // implementation(libs.googleid)
+  implementation(libs.firebase.auth)
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services)
+  implementation(libs.googleid)
   // implementation(libs.firebase.appcheck.recaptcha)
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
@@ -124,6 +152,7 @@ dependencies {
   // implementation(libs.logging.interceptor)
   implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
+  implementation(libs.play.services.ads)
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "CloudPlayerProfile": {
+      "title": "Cloud Player Profile",
+      "description": "Synced player progression, virtual coins, level, and aggregate statistics owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile document."
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Player display nickname (1 to 24 characters)."
+        },
+        "avatarId": {
+          "type": "integer",
+          "description": "Selected avatar preset index (0 to 20)."
+        },
+        "accentFrameId": {
+          "type": "integer",
+          "description": "Selected avatar border frame index (0 to 10)."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Virtual coin balance (non-monetary)."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current player level."
+        },
+        "dailyStreak": {
+          "type": "integer",
+          "description": "Current consecutive daily reward streak."
+        },
+        "totalDailyClaims": {
+          "type": "integer",
+          "description": "Total number of daily rewards claimed."
+        },
+        "totalWins": {
+          "type": "integer",
+          "description": "Total completed matches won."
+        },
+        "totalMatches": {
+          "type": "integer",
+          "description": "Total matches completed."
+        },
+        "totalCaptures": {
+          "type": "integer",
+          "description": "Total opponent tokens captured."
+        },
+        "totalSixes": {
+          "type": "integer",
+          "description": "Total sixes rolled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last sync timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "nickname",
+        "avatarId",
+        "accentFrameId",
+        "coins",
+        "xp",
+        "level",
+        "dailyStreak",
+        "totalDailyClaims",
+        "totalWins",
+        "totalMatches",
+        "totalCaptures",
+        "totalSixes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudMatchRecord": {
+      "title": "Cloud Match Record",
+      "description": "Completed match summary synced to the authenticated user's match history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this match record."
+        },
+        "winnerName": {
+          "type": "string",
+          "description": "Display nickname of the match winner."
+        },
+        "winnerColor": {
+          "type": "string",
+          "enum": ["RED", "GREEN", "YELLOW", "BLUE"],
+          "description": "Winning player board color."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["COMPUTER", "LOCAL"],
+          "description": "Game mode played."
+        },
+        "totalTurns": {
+          "type": "integer",
+          "description": "Total turns played in the match."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Match duration in seconds."
+        },
+        "coinsAwarded": {
+          "type": "integer",
+          "description": "Virtual coins awarded for the match."
+        },
+        "xpAwarded": {
+          "type": "integer",
+          "description": "XP awarded for the match."
+        },
+        "humanWon": {
+          "type": "boolean",
+          "description": "True if a human player won the match."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable match record timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "winnerName",
+        "winnerColor",
+        "mode",
+        "totalTurns",
+        "durationSeconds",
+        "coinsAwarded",
+        "xpAwarded",
+        "humanWon",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "CloudPlayerProfile" },
+      "description": "Per-user synced Ludo Peak profile, coins, XP, level, and aggregate statistics."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "CloudMatchRecord" },
+      "description": "Per-user synced Ludo Peak match history records."
+    }
+  }
+}
