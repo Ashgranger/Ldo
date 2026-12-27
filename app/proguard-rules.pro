@@ -47,3 +47,8 @@
     @com.squareup.moshi.ToJson <methods>;
 }
 
+# Google Analytics for Firebase.
+-keep class com.google.firebase.analytics.** { *; }
+-keep class com.google.android.gms.measurement.** { *; }
+
+

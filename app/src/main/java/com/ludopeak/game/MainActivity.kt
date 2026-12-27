@@ -55,6 +55,7 @@ import com.ludopeak.game.ui.screens.RulesScreen
 import com.ludopeak.game.ui.screens.SettingsScreen
 import com.ludopeak.game.ui.screens.SplashScreen
 import com.ludopeak.game.ui.screens.StatsScreen
+import com.ludopeak.game.analytics.AnalyticsTracker
 import com.ludopeak.game.ui.theme.LudoKingdomTheme
 
 class MainActivity : ComponentActivity() {
@@ -62,6 +63,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AnalyticsTracker.initialize(applicationContext)
         enableEdgeToEdge()
         setContent {
             LudoKingdomRoot(adManager = adManager)
@@ -108,6 +110,10 @@ fun LudoKingdomApp(
         onDispose {
             auth?.removeAuthStateListener(listener)
         }
+    }
+
+    LaunchedEffect(state.currentScreen) {
+        AnalyticsTracker.logScreenView(context, state.currentScreen)
     }
 
     LaunchedEffect(state.isOnline, state.currentScreen != LudoScreen.SPLASH) {
@@ -316,7 +322,7 @@ fun LudoKingdomApp(
                                     matchId = summary.matchId,
                                     isOnline = state.isOnline,
                                     onRewardEarned = { coins ->
-                                        vm.grantRewardedAdCoins(coins)
+                                        vm.grantRewardedAdCoins(coins, placement = "post_match_bonus")
                                         Toast.makeText(
                                             context,
                                             "+$coins Bonus Coins earned!",

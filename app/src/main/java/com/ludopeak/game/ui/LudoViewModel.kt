@@ -472,6 +472,11 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
         repository.saveProfile(updatedProfile)
         repository.saveStats(updatedStats)
         soundManager.playCoin()
+        com.ludopeak.game.analytics.AnalyticsTracker.logDailyRewardClaimed(
+            context = getApplication(),
+            coins = reward,
+            streak = nextStreak,
+        )
 
         _uiState.update {
             it.copy(
@@ -489,7 +494,10 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
      * Awards bonus virtual coins strictly after AdMob confirms the user earned the reward.
      * Guards against non-positive values and persists atomically to local storage.
      */
-    fun grantRewardedAdCoins(amount: Int = com.ludopeak.game.ads.AdFrequencyController.REWARDED_AD_COINS) {
+    fun grantRewardedAdCoins(
+        amount: Int = com.ludopeak.game.ads.AdFrequencyController.REWARDED_AD_COINS,
+        placement: String = "rewards_screen",
+    ) {
         if (amount <= 0) return
         val state = _uiState.value
         var updatedProfile = state.profile.copy(
@@ -505,6 +513,11 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
         repository.saveProfile(updatedProfile)
         repository.saveStats(updatedStats)
         soundManager.playCoin()
+        com.ludopeak.game.analytics.AnalyticsTracker.logAdRewardEarned(
+            context = getApplication(),
+            placement = placement,
+            coins = amount,
+        )
 
         _uiState.update {
             it.copy(
@@ -1111,6 +1124,11 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         syncMusicPlayback()
+        com.ludopeak.game.analytics.AnalyticsTracker.logMatchStarted(
+            context = getApplication(),
+            mode = config.mode,
+            playerCount = config.players.size,
+        )
         scheduleAiTurnIfNeeded()
     }
 
@@ -1751,6 +1769,13 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
                 savedGame = null,
             )
         }
+        com.ludopeak.game.analytics.AnalyticsTracker.logMatchCompleted(
+            context = getApplication(),
+            mode = summary.mode,
+            humanWon = summary.humanWon,
+            durationSeconds = summary.durationSeconds,
+            totalTurns = summary.totalTurns,
+        )
         return summary to achResult.unlockedNames
     }
 
