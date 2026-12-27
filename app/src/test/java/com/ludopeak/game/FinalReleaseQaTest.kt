@@ -275,5 +275,31 @@ class FinalReleaseQaTest {
         composeRule.onNodeWithTag("dice_zone_red").assertIsDisplayed()
         composeRule.onNodeWithTag("dice_zone_blue").assertIsDisplayed()
         composeRule.onNodeWithTag("pause_button").assertIsDisplayed()
+
+        // Only the active player (RED on turn 1) displays their dice
+        composeRule.onNodeWithTag("roll_dice_red").assertIsDisplayed()
+        composeRule.onNodeWithTag("roll_dice_green").assertDoesNotExist()
+        composeRule.onNodeWithTag("roll_dice_yellow").assertDoesNotExist()
+        composeRule.onNodeWithTag("roll_dice_blue").assertDoesNotExist()
+    }
+
+    @Test
+    fun exitMatchWithoutSaving_discardsMatch_whileGoHomeFromBoard_savesMatch() {
+        val vm = LudoViewModel(app)
+        vm.startQuickPlay()
+        assertNotNull(vm.uiState.value.gameState)
+
+        // Save Match & Exit keeps the match resumable
+        vm.goHomeFromBoard()
+        assertNotNull(vm.uiState.value.savedGame)
+
+        // Resume, then Exit Match discards saved state completely
+        vm.resumeSavedGame()
+        assertNotNull(vm.uiState.value.gameState)
+        vm.exitMatchWithoutSaving()
+        assertNull(vm.uiState.value.savedGame)
+        assertNull(vm.uiState.value.gameState)
+        vm.onAppBackgrounded()
+        assertNull(LocalGuestRepository(app).loadSavedGame())
     }
 }

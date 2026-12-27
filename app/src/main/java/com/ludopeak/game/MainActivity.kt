@@ -37,7 +37,6 @@ import com.ludopeak.game.ui.components.ConfirmActionDialog
 import com.ludopeak.game.ui.components.DailyRewardDialog
 import com.ludopeak.game.ui.components.LudoAdaptiveNavShell
 import com.ludopeak.game.ui.components.MatchDetailsDialog
-import com.ludopeak.game.ui.components.MoveHistorySheetDialog
 import com.ludopeak.game.ui.components.PauseMenuDialog
 import com.ludopeak.game.ui.components.ProfileEditorDialog
 import com.ludopeak.game.ui.components.RoyalErrorView
@@ -420,6 +419,7 @@ fun LudoKingdomApp(
             onRestart = vm::requestRestart,
             onOpenRules = { vm.navigateTo(LudoScreen.RULES) },
             onExitHome = vm::goHomeFromBoard,
+            onExitMatchWithoutSaving = vm::exitMatchWithoutSaving,
         )
     }
 
@@ -432,13 +432,6 @@ fun LudoKingdomApp(
             onSfxVolumeChange = vm::setSfxVolume,
             onToggleVibration = vm::toggleVibration,
             onDismiss = vm::dismissAudioControls,
-        )
-    }
-
-    if (state.showMoveHistorySheet && state.gameState != null) {
-        MoveHistorySheetDialog(
-            entries = state.gameState.moveHistory,
-            onDismiss = vm::dismissMoveHistory,
         )
     }
 

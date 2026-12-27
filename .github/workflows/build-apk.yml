@@ -129,8 +129,62 @@ jobs:
             echo "::notice::Release signing secrets (RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD) are not all set; skipping signed release build."
           fi
 
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_ROOT/licenses"
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/bin/sdkmanager" \
+            "$(command -v sdkmanager 2>/dev/null || true)"; do
+            if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          fi
+          for hash in 24333f8a63b6825ea9c5514f83c2829b004d1fee 8933bad161af4178b1185d1a37fbf41ea5269c55 d56f5187479451eabf01fb78af6dfcb131a6481e; do
+            grep -qxF "$hash" "$SDK_ROOT/licenses/android-sdk-license" 2>/dev/null || printf '%s\n' "$hash" >> "$SDK_ROOT/licenses/android-sdk-license"
+          done
+          for hash in 84831b9409646a918e30573bab4c9c91346d8abd 504667f4c0de7af1a06de9f4b1727b84351f2910; do
+            grep -qxF "$hash" "$SDK_ROOT/licenses/android-sdk-preview-license" 2>/dev/null || printf '%s\n' "$hash" >> "$SDK_ROOT/licenses/android-sdk-preview-license"
+          done
+
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testDebugUnitTest --no-configuration-cache --stacktrace
+
+      - name: Report unit test failures
+        if: failure()
+        run: |
+          if ls app/build/test-results/testDebugUnitTest/*.xml >/dev/null 2>&1; then
+            python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml")):
+              root = ET.parse(path).getroot()
+              for tc in root.findall("testcase"):
+                  for tag in ("failure", "error"):
+                      el = tc.find(tag)
+                      if el is not None:
+                          cls = tc.attrib.get("classname", "")
+                          name = tc.attrib.get("name", "")
+                          msg = (el.attrib.get("message") or "").splitlines()[0] if el.attrib.get("message") else ""
+                          print(f"::error::{cls}.{name} failed: {msg}")
+                          if el.text:
+                              print(el.text.strip()[:2000])
+          PY
+          fi
+
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build Debug APK
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
@@ -141,7 +195,7 @@ jobs:
           ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
           ADMOB_REWARDED_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_REWARDED_INTERSTITIAL_UNIT_ID }}
           ADMOB_NATIVE_UNIT_ID: ${{ secrets.ADMOB_NATIVE_UNIT_ID }}
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: ./gradlew :app:assembleDebug --no-configuration-cache --stacktrace
 
       - name: Upload Debug APK artifact
         if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.build_type != 'release' }}
@@ -184,7 +238,7 @@ jobs:
           ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
           ADMOB_REWARDED_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_REWARDED_INTERSTITIAL_UNIT_ID }}
           ADMOB_NATIVE_UNIT_ID: ${{ secrets.ADMOB_NATIVE_UNIT_ID }}
-        run: ./gradlew :app:assembleRelease --stacktrace
+        run: ./gradlew :app:assembleRelease --no-configuration-cache --stacktrace
 
       - name: Upload Signed Release APK artifact
         if: >-

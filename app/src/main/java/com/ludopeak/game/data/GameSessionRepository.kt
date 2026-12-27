@@ -71,18 +71,28 @@ class LocalGuestRepository(context: Context) : GameSessionRepository {
         val raw = prefs.getString(KEY_SETTINGS, null)
         val parsed = raw?.let { runCatching { settingsAdapter.fromJson(it) }.getOrNull() }
         if (parsed != null) {
-            val sanitized = sanitizeSettings(parsed)
-            if (sanitized != parsed) saveSettings(sanitized)
+            var sanitized = sanitizeSettings(parsed)
+            if (!prefs.getBoolean(KEY_MUSIC_DEFAULT_OFF_MIGRATED, false)) {
+                sanitized = sanitized.copy(musicEnabled = false)
+                prefs.edit().putBoolean(KEY_MUSIC_DEFAULT_OFF_MIGRATED, true).commit()
+                saveSettings(sanitized)
+            } else if (sanitized != parsed) {
+                saveSettings(sanitized)
+            }
             return sanitized
         }
         val fresh = GameSettings()
+        prefs.edit().putBoolean(KEY_MUSIC_DEFAULT_OFF_MIGRATED, true).commit()
         saveSettings(fresh)
         return fresh
     }
 
     override fun saveSettings(settings: GameSettings) {
         val sanitized = sanitizeSettings(settings)
-        prefs.edit().putString(KEY_SETTINGS, settingsAdapter.toJson(sanitized)).commit()
+        prefs.edit()
+            .putString(KEY_SETTINGS, settingsAdapter.toJson(sanitized))
+            .putBoolean(KEY_MUSIC_DEFAULT_OFF_MIGRATED, true)
+            .commit()
     }
 
     override fun loadStats(): PlayerStats {
@@ -198,6 +208,7 @@ class LocalGuestRepository(context: Context) : GameSessionRepository {
         const val KEY_SETTINGS = "settings_json"
         const val KEY_STATS = "player_stats_json"
         const val KEY_SAVED_GAME = "saved_game_json"
+        const val KEY_MUSIC_DEFAULT_OFF_MIGRATED = "music_default_off_migrated_v1"
 
         /**
          * Verifies that a persisted match snapshot is structurally valid, active,

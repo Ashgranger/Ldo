@@ -1,5 +1,6 @@
 package com.ludopeak.game.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -7,6 +8,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -421,6 +426,34 @@ private fun CompactDiceZoneContent(
         }
     }
 
+    val showDice = isActive || isRolling || celebrateSix
+    val diceSlot: @Composable () -> Unit = {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(54.dp),
+        ) {
+            AnimatedVisibility(
+                visible = showDice,
+                enter = fadeIn(tween(180)) + scaleIn(tween(220), initialScale = 0.65f),
+                exit = fadeOut(tween(150)) + scaleOut(tween(180), targetScale = 0.65f),
+            ) {
+                AnimatedDice(
+                    value = diceValue,
+                    ownerColor = cornerColor,
+                    isRolling = isRolling,
+                    isReadyToRoll = canRoll,
+                    enabled = canRoll,
+                    onClick = onRollClick,
+                    size = 44.dp,
+                    testTag = rollTag,
+                    celebrateSix = celebrateSix,
+                    diceStyle = diceStyle,
+                    animationsEnabled = diceAnimationsEnabled,
+                )
+            }
+        }
+    }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -431,33 +464,9 @@ private fun CompactDiceZoneContent(
         if (diceOnRight) {
             infoBlock(Modifier.weight(1f))
             Spacer(Modifier.width(4.dp))
-            AnimatedDice(
-                value = diceValue,
-                ownerColor = cornerColor,
-                isRolling = isRolling,
-                isReadyToRoll = canRoll,
-                enabled = canRoll,
-                onClick = onRollClick,
-                size = 44.dp,
-                testTag = rollTag,
-                celebrateSix = celebrateSix,
-                diceStyle = diceStyle,
-                animationsEnabled = diceAnimationsEnabled,
-            )
+            diceSlot()
         } else {
-            AnimatedDice(
-                value = diceValue,
-                ownerColor = cornerColor,
-                isRolling = isRolling,
-                isReadyToRoll = canRoll,
-                enabled = canRoll,
-                onClick = onRollClick,
-                size = 44.dp,
-                testTag = rollTag,
-                celebrateSix = celebrateSix,
-                diceStyle = diceStyle,
-                animationsEnabled = diceAnimationsEnabled,
-            )
+            diceSlot()
             Spacer(Modifier.width(4.dp))
             infoBlock(Modifier.weight(1f))
         }
@@ -559,19 +568,31 @@ private fun ExpandedDiceZoneContent(
 
         Spacer(Modifier.height(10.dp))
 
-        AnimatedDice(
-            value = diceValue,
-            ownerColor = cornerColor,
-            isRolling = isRolling,
-            isReadyToRoll = canRoll,
-            enabled = canRoll,
-            onClick = onRollClick,
-            size = 60.dp,
-            testTag = rollTag,
-            celebrateSix = celebrateSix,
-            diceStyle = diceStyle,
-            animationsEnabled = diceAnimationsEnabled,
-        )
+        val showDice = isActive || isRolling || celebrateSix
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(70.dp),
+        ) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showDice,
+                enter = fadeIn(tween(180)) + scaleIn(tween(220), initialScale = 0.65f),
+                exit = fadeOut(tween(150)) + scaleOut(tween(180), targetScale = 0.65f),
+            ) {
+                AnimatedDice(
+                    value = diceValue,
+                    ownerColor = cornerColor,
+                    isRolling = isRolling,
+                    isReadyToRoll = canRoll,
+                    enabled = canRoll,
+                    onClick = onRollClick,
+                    size = 60.dp,
+                    testTag = rollTag,
+                    celebrateSix = celebrateSix,
+                    diceStyle = diceStyle,
+                    animationsEnabled = diceAnimationsEnabled,
+                )
+            }
+        }
 
         Spacer(Modifier.height(8.dp))
 

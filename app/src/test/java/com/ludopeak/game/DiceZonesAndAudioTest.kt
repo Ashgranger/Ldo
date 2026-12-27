@@ -26,7 +26,7 @@ class DiceZonesAndAudioTest {
 
     private fun freshApp(): Application {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        app.getSharedPreferences("ludo_kingdom_local", 0).edit().clear().commit()
+        app.getSharedPreferences(LocalGuestRepository.PREFS_NAME, 0).edit().clear().commit()
         return app
     }
 
@@ -120,13 +120,15 @@ class DiceZonesAndAudioTest {
     fun `audio controls persist across repository reload`() {
         val app = freshApp()
         val vm = LudoViewModel(app)
+        assertFalse(vm.uiState.value.settings.musicEnabled)
+        assertFalse(vm.soundManager.musicEnabled)
         vm.toggleMusic()
         vm.setMusicVolume(0.62f)
         vm.setSfxVolume(0.41f)
 
         val repo = LocalGuestRepository(app)
         val reloaded: GameSettings = repo.loadSettings()
-        assertFalse(reloaded.musicEnabled)
+        assertTrue(reloaded.musicEnabled)
         assertEquals(0.62f, reloaded.musicVolume, 0.01f)
         assertEquals(0.41f, reloaded.sfxVolume, 0.01f)
     }

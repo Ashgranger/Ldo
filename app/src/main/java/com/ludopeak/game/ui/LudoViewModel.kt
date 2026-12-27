@@ -431,6 +431,34 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
         syncMusicPlayback()
     }
 
+    fun exitMatchWithoutSaving() {
+        soundManager.playTap()
+        cancelTurnJobs()
+        gameController.reset()
+        repository.clearSavedGame()
+        lastConfig = null
+        _uiState.update {
+            it.copy(
+                currentScreen = LudoScreen.HOME,
+                backStack = emptyList(),
+                isPaused = false,
+                showRestartConfirmDialog = false,
+                showMoveHistorySheet = false,
+                showAudioControlsDialog = false,
+                showVictoryOverlay = false,
+                gameState = null,
+                savedGame = null,
+                isRollingDice = false,
+                rollingPlayerColor = null,
+                sixCelebrationColor = null,
+                isAnimatingMove = false,
+                activeTokenAnim = null,
+                returningTokenAnims = emptyList(),
+            )
+        }
+        syncMusicPlayback()
+    }
+
     // -------------------------------------------------------------------------
     // Dialogs & Profile
     // -------------------------------------------------------------------------

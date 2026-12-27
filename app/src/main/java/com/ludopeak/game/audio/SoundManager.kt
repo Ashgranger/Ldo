@@ -35,7 +35,7 @@ class SoundManager(context: Context) {
     var soundEnabled: Boolean = true
 
     @Volatile
-    var musicEnabled: Boolean = true
+    var musicEnabled: Boolean = false
 
     @Volatile
     var masterVolume: Float = 1.0f

@@ -62,7 +62,7 @@ class SettingsSaveAndOfflineTest {
         vm.setMasterVolume(0.6f)
         vm.setMusicVolume(0.5f)
         vm.setSfxVolume(0.7f)
-        vm.toggleMusic() // false
+        vm.toggleMusic() // true
         vm.toggleSound() // false
         vm.toggleVibration() // false
         vm.toggleDiceAnimation() // false
@@ -83,7 +83,7 @@ class SettingsSaveAndOfflineTest {
         assertEquals(0.6f, s.masterVolume, 0.001f)
         assertEquals(0.5f, s.musicVolume, 0.001f)
         assertEquals(0.7f, s.sfxVolume, 0.001f)
-        assertFalse(s.musicEnabled)
+        assertTrue(s.musicEnabled)
         assertFalse(s.soundEnabled)
         assertFalse(s.vibrationEnabled)
         assertFalse(s.diceAnimationEnabled)

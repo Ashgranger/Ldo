@@ -137,7 +137,7 @@ data class GameSettings(
     val defaultAiDifficulty: com.ludopeak.game.game.AiDifficulty = com.ludopeak.game.game.AiDifficulty.MEDIUM,
     val masterVolume: Float = 1.0f,
     val soundEnabled: Boolean = true,
-    val musicEnabled: Boolean = true,
+    val musicEnabled: Boolean = false,
     val musicVolume: Float = 0.35f,
     val sfxVolume: Float = 0.85f,
     val vibrationEnabled: Boolean = true,

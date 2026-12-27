@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Home
@@ -393,7 +394,7 @@ fun ComingSoonDialog(onDismiss: () -> Unit) {
 @Composable
 fun PauseMenuDialog(
     soundEnabled: Boolean,
-    musicEnabled: Boolean = true,
+    musicEnabled: Boolean = false,
     vibrationEnabled: Boolean,
     onResume: () -> Unit,
     onToggleSound: () -> Unit,
@@ -403,6 +404,7 @@ fun PauseMenuDialog(
     onRestart: () -> Unit,
     onOpenRules: () -> Unit,
     onExitHome: () -> Unit,
+    onExitMatchWithoutSaving: () -> Unit = onExitHome,
 ) {
     Dialog(onDismissRequest = onResume) {
         Surface(
@@ -421,7 +423,7 @@ fun PauseMenuDialog(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Progress is auto-saved locally",
+                    text = "Resume, save & exit, or exit match",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MutedSlate,
                 )
@@ -540,7 +542,7 @@ fun PauseMenuDialog(
                 }
                 Spacer(Modifier.height(10.dp))
                 RoyalGlossButton(
-                    text = "Save & Exit to Home",
+                    text = "Save Match & Exit",
                     icon = Icons.Rounded.Home,
                     onClick = onExitHome,
                     gradientColors = listOf(RoyalNavySurface, Color(0xFF16213A)),
@@ -548,6 +550,17 @@ fun PauseMenuDialog(
                     height = 50.dp,
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "exit_home_button",
+                )
+                Spacer(Modifier.height(10.dp))
+                RoyalGlossButton(
+                    text = "Exit Match",
+                    icon = Icons.AutoMirrored.Rounded.ExitToApp,
+                    onClick = onExitMatchWithoutSaving,
+                    gradientColors = listOf(Color(0xFF7F1D1D), Color(0xFF450A0A)),
+                    contentColor = Color.White,
+                    height = 50.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "exit_match_button",
                 )
             }
         }

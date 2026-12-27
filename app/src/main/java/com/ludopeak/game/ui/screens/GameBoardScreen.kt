@@ -37,7 +37,6 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -97,7 +96,7 @@ fun GameBoardScreen(
     toastMessage: String?,
     onPause: () -> Unit,
     onOpenAudioControls: () -> Unit,
-    onOpenMoveHistory: () -> Unit,
+    onOpenMoveHistory: () -> Unit = {},
     onOpenRules: () -> Unit,
     onDiceClick: (PlayerColor) -> Unit,
     onTokenTap: (playerIndex: Int, tokenId: Int) -> Unit,
@@ -130,8 +129,6 @@ fun GameBoardScreen(
             activePlayer.color == color &&
             gameState.phase == TurnPhase.WAIT_FOR_ROLL
     }
-
-    val latestEventText = gameState.moveHistory.lastOrNull()?.description ?: gameState.statusBanner
 
     RoyalBackdrop(useVelvetImage = true) {
         BoxWithConstraints(
@@ -210,20 +207,6 @@ fun GameBoardScreen(
                         }
                         Spacer(Modifier.width(4.dp))
                     }
-                    IconButton(
-                        onClick = onOpenMoveHistory,
-                        modifier = Modifier
-                            .testTag("move_history_button")
-                            .clip(CircleShape)
-                            .background(RoyalNavyElevated.copy(alpha = 0.85f)),
-                    ) {
-                        Icon(
-                            Icons.Rounded.History,
-                            contentDescription = "Move history",
-                            tint = RoyalGoldBright,
-                        )
-                    }
-                    Spacer(Modifier.width(4.dp))
                     IconButton(
                         onClick = onOpenRules,
                         modifier = Modifier
@@ -481,83 +464,6 @@ fun GameBoardScreen(
                     }
                 }
 
-                Spacer(Modifier.height(6.dp))
-
-                // Compact Bottom Status & Move History Strip (NO shared dice dock!)
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = RoyalNavyElevated.copy(alpha = 0.92f),
-                    border = BorderStroke(1.dp, activePalette.primary.copy(alpha = 0.55f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onOpenMoveHistory() }
-                        .testTag("game_event_strip"),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(activePalette.primary.copy(alpha = 0.16f), Color.Transparent),
-                                ),
-                            )
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(activePalette.primary)
-                                .border(1.2.dp, Color.White, CircleShape),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = when {
-                                isRollingDice && rollingPlayerColor != null ->
-                                    "${gameState.players.firstOrNull { it.color == rollingPlayerColor }?.name ?: ""} is rolling..."
-                                isAnimatingMove -> "Moving token..."
-                                activePlayer.isAi && gameState.phase == TurnPhase.WAIT_FOR_ROLL ->
-                                    "${activePlayer.name} (AI) thinking..."
-                                activePlayer.isAi && gameState.phase == TurnPhase.WAIT_FOR_MOVE ->
-                                    "${activePlayer.name} (AI) choosing move..."
-                                !activePlayer.isAi && gameState.phase == TurnPhase.WAIT_FOR_MOVE ->
-                                    "${activePlayer.name}: tap a glowing token!"
-                                else -> latestEventText
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = IvoryText,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = RoyalNavySurface,
-                            border = BorderStroke(1.dp, RoyalGold.copy(alpha = 0.45f)),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.History,
-                                    contentDescription = null,
-                                    tint = RoyalGoldBright,
-                                    modifier = Modifier.size(13.dp),
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    text = "${gameState.moveHistory.size}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = RoyalGoldBright,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
-                    }
-                }
                 Spacer(Modifier.height(4.dp))
             }
         }
