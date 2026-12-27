@@ -40,24 +40,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CardGiftcard
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SmartToy
-import androidx.compose.material.icons.rounded.WifiOff
-import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,38 +72,29 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.ludopeak.game.R
-import com.ludopeak.game.data.AchievementsCatalog
-import com.ludopeak.game.data.BoardTheme
 import com.ludopeak.game.data.GuestProfile
 import com.ludopeak.game.data.PlayerStats
 import com.ludopeak.game.game.GameState
-import com.ludopeak.game.game.MatchSummary
-import com.ludopeak.game.game.formatMatchDuration
 import com.ludopeak.game.ui.components.AnimatedDice
 import com.ludopeak.game.ui.components.BadgeChip
 import com.ludopeak.game.ui.components.CoinPill
 import com.ludopeak.game.ui.components.FourColorBar
 import com.ludopeak.game.ui.components.PlayerAvatarBadge
 import com.ludopeak.game.ui.components.RoyalBackdrop
-import com.ludopeak.game.ui.components.RoyalCard
 import com.ludopeak.game.ui.components.RoyalGlossButton
 import com.ludopeak.game.ui.components.SectionHeading
-import com.ludopeak.game.ui.theme.CoinAmber
 import com.ludopeak.game.ui.theme.IvoryText
 import com.ludopeak.game.ui.theme.LocalIsDarkTheme
 import com.ludopeak.game.ui.theme.LudoBlue
@@ -123,13 +105,9 @@ import com.ludopeak.game.ui.theme.MutedSlate
 import com.ludopeak.game.ui.theme.RoyalGold
 import com.ludopeak.game.ui.theme.RoyalGoldBright
 import com.ludopeak.game.ui.theme.RoyalNavyDark
-import com.ludopeak.game.ui.theme.RoyalNavyElevated
 import com.ludopeak.game.ui.theme.RoyalNavySurface
-import com.ludopeak.game.ui.theme.SuccessEmerald
 import com.ludopeak.game.ui.theme.VibrantViolet
-import com.ludopeak.game.ui.theme.VibrantVioletDark
 import com.ludopeak.game.ui.theme.VibrantVioletLight
-import com.ludopeak.game.ui.theme.palette
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -325,17 +303,14 @@ fun SplashScreen(
 }
 
 // ============================================================================
-// B. PREMIUM GAMING HOMEPAGE DASHBOARD
+// B. CLEAN GAMING HOMEPAGE
 // ============================================================================
 
 @Composable
 fun HomeScreen(
     profile: GuestProfile,
     stats: PlayerStats,
-    boardTheme: BoardTheme,
     savedGame: GameState?,
-    canClaimDaily: Boolean,
-    isOnline: Boolean = true,
     onEditProfile: () -> Unit,
     onOpenDailyReward: () -> Unit,
     onPlayClick: () -> Unit,
@@ -344,10 +319,7 @@ fun HomeScreen(
     onLocalMultiplayerClick: () -> Unit,
     onFriendsClick: () -> Unit,
     onResumeGame: () -> Unit,
-    onSelectBoardTheme: (BoardTheme) -> Unit,
     onOpenRules: () -> Unit,
-    onOpenStats: () -> Unit,
-    onOpenMatchDetail: (MatchSummary) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val isDark = LocalIsDarkTheme.current
@@ -370,11 +342,6 @@ fun HomeScreen(
         animationSpec = infiniteRepeatable(tween(1200, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "coin_glow",
     )
-    val animatedXp by animateFloatAsState(
-        targetValue = stats.levelProgressFraction.coerceIn(0.04f, 1f),
-        animationSpec = tween(750, easing = FastOutSlowInEasing),
-        label = "xp_bar",
-    )
 
     RoyalBackdrop(useVelvetImage = true) {
         Column(
@@ -385,9 +352,9 @@ fun HomeScreen(
                 .verticalScroll(rememberScrollState())
                 .widthIn(max = 680.dp)
                 .align(Alignment.TopCenter)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            // ── TOP HEADER: Logo + Guest Profile + Glowing Coins + Settings ──
+            // ── TOP BAR: Profile + Coins + Settings ──
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
@@ -404,14 +371,14 @@ fun HomeScreen(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
                     ) {
                         PlayerAvatarBadge(
                             avatarId = profile.avatarId,
-                            size = 38.dp,
+                            size = 40.dp,
                             borderColor = com.ludopeak.game.ui.components.profileFramePreset(profile.accentFrameId).borderColor,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = profile.nickname,
@@ -451,7 +418,7 @@ fun HomeScreen(
                             .testTag("coins_pill"),
                     )
                 }
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(6.dp))
                 IconButton(
                     onClick = onOpenSettings,
                     modifier = Modifier
@@ -467,40 +434,9 @@ fun HomeScreen(
                 }
             }
 
-            if (!isOnline) {
-                Spacer(Modifier.height(8.dp))
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF78350F).copy(alpha = 0.85f),
-                    border = BorderStroke(1.dp, RoyalGoldBright.copy(alpha = 0.55f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("home_offline_banner"),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.WifiOff,
-                            contentDescription = "Offline mode active",
-                            tint = RoyalGoldBright,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "Offline Mode • Local play, saves & rewards work normally",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFFEF3C7),
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
-                }
-            }
+            Spacer(Modifier.height(18.dp))
 
-            Spacer(Modifier.height(14.dp))
-
-            // ── HERO BANNER: Animated mini board + floating tokens + die + CTA ──
+            // ── HERO BANNER: Animated mini board + PLAY NOW CTA ──
             Surface(
                 shape = RoundedCornerShape(26.dp),
                 color = Color.Transparent,
@@ -516,7 +452,7 @@ fun HomeScreen(
                                 else listOf(Color(0xFF5B21B6), Color(0xFF7C3AED), Color(0xFF4C1D95)),
                             ),
                         )
-                        .padding(18.dp),
+                        .padding(20.dp),
                 ) {
                     Column {
                         Row(
@@ -525,25 +461,24 @@ fun HomeScreen(
                         ) {
                             Column(modifier = Modifier.weight(1.2f)) {
                                 BadgeChip(
-                                    text = "ROYAL BOARD GAME",
+                                    text = "LUDO PEAK",
                                     containerColor = RoyalGold.copy(alpha = 0.25f),
                                     contentColor = RoyalGoldBright,
                                 )
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(10.dp))
                                 Text(
-                                    text = "Your Next Move Awaits!",
-                                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 24.sp, lineHeight = 29.sp),
+                                    text = "Roll the Dice.\nClaim the Crown.",
+                                    style = MaterialTheme.typography.headlineLarge.copy(fontSize = 25.sp, lineHeight = 30.sp),
                                     color = Color.White,
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = "Roll the dice. Make your move. Become the champion.",
+                                    text = "Classic Ludo vs AI bots or with friends on one screen.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White.copy(alpha = 0.86f),
+                                    color = Color.White.copy(alpha = 0.85f),
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
-                            // Animated mini Ludo board + floating tokens + subtle rolling die
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier.size(114.dp),
@@ -579,7 +514,7 @@ fun HomeScreen(
                             }
                         }
 
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(18.dp))
                         RoyalGlossButton(
                             text = "PLAY NOW",
                             icon = Icons.Rounded.PlayArrow,
@@ -592,9 +527,9 @@ fun HomeScreen(
                 }
             }
 
-            // Saved Game Resume Banner (if active match exists)
+            // Resume Saved Match (only shown when an active match is saved)
             if (savedGame != null) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 InteractiveScaleCard(
                     borderColor = LudoGreen.copy(alpha = 0.7f),
                     backgroundColor = LudoGreen.copy(alpha = 0.16f),
@@ -603,7 +538,7 @@ fun HomeScreen(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
                         Icon(
                             Icons.Rounded.Restore,
@@ -625,12 +560,12 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(20.dp))
 
-            // ── GAME MODES (2×2 Grid of Vibrant Interactive Cards) ──
+            // ── GAME MODES (Only Real Playable Modes) ──
             SectionHeading(title = "Game Modes", icon = Icons.Rounded.PlayArrow)
             Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 HomeModeTile(
                     title = "Computer Battle",
                     subtitle = "Smart AI Bots",
@@ -650,8 +585,8 @@ fun HomeScreen(
                     testTag = "home_local_mode_card",
                 )
             }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 HomeModeTile(
                     title = "Quick Play",
                     subtitle = "Instant 1v1 Match",
@@ -662,8 +597,8 @@ fun HomeScreen(
                     testTag = "quick_play_button",
                 )
                 HomeModeTile(
-                    title = "Play Online",
-                    subtitle = "Stage 2 Soon",
+                    title = "Online Play",
+                    subtitle = "Coming Soon",
                     icon = Icons.Rounded.Public,
                     accent = VibrantViolet,
                     badge = "SOON",
@@ -675,317 +610,39 @@ fun HomeScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            // ── DAILY FREE REWARDS CARD ──
-            InteractiveScaleCard(
-                borderColor = if (canClaimDaily) RoyalGoldBright else MaterialTheme.colorScheme.outline,
-                backgroundColor = if (canClaimDaily) RoyalGold.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
-                onClick = onOpenDailyReward,
-                modifier = Modifier.fillMaxWidth().testTag("daily_reward_banner"),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(15.dp),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(if (canClaimDaily) RoyalGold else MaterialTheme.colorScheme.surface),
-                    ) {
-                        Icon(
-                            Icons.Rounded.CardGiftcard,
-                            contentDescription = "Daily Free Rewards",
-                            tint = if (canClaimDaily) Color(0xFF281A00) else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (canClaimDaily) "Daily Free Reward Ready!" else "Daily Rewards",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = if (canClaimDaily) "Claim +${profile.nextDailyRewardAmount()} virtual coins"
-                            else "Streak: ${profile.dailyStreak} days • View 7-day ladder",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    BadgeChip(
-                        text = if (canClaimDaily) "CLAIM" else "VIEW",
-                        containerColor = if (canClaimDaily) RoyalGoldBright else MaterialTheme.colorScheme.primary,
-                        contentColor = if (canClaimDaily) Color(0xFF281A00) else Color.White,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            // ── PLAYER LEVEL & ANIMATED XP BAR ──
-            RoyalCard(
-                borderColor = VibrantViolet.copy(alpha = 0.48f),
-                onClick = onEditProfile,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BadgeChip("LEVEL ${stats.level}", VibrantViolet, Color.White)
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = "${stats.levelXpProgress} / ${stats.xpPerLevel} XP",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        Text(
-                            text = "${stats.totalXp} Total",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    LinearProgressIndicator(
-                        progress = { animatedXp },
-                        color = RoyalGoldBright,
-                        trackColor = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(50)),
-                    )
-                    Spacer(Modifier.height(5.dp))
-                    Text(
-                        text = "${stats.xpPerLevel - stats.levelXpProgress} XP to Level ${stats.level + 1}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            // ── STATISTICS SUMMARY ──
-            SectionHeading(title = "Statistics Summary", icon = Icons.Rounded.EmojiEvents)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                HomeStatMini("Played", "${stats.gamesPlayed}", LudoBlue, Modifier.weight(1f), onOpenStats)
-                HomeStatMini("Wins", "${stats.gamesWon}", LudoGreen, Modifier.weight(1f), onOpenStats)
-                HomeStatMini("Win %", "${stats.winRatePercent}%", RoyalGold, Modifier.weight(1f), onOpenStats)
-                HomeStatMini("Streak", "${stats.bestWinStreak}", LudoRed, Modifier.weight(1f), onOpenStats)
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            // ── ACHIEVEMENT PREVIEWS ──
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                SectionHeading(title = "Achievements", icon = Icons.Rounded.WorkspacePremium, modifier = Modifier.weight(1f))
-                Text(
-                    text = "See all",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(onClick = onOpenStats).padding(4.dp),
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                AchievementsCatalog.ALL.take(3).forEach { ach ->
-                    val unlocked = ach.id in stats.unlockedAchievementIds
-                    val prog = ach.progressProvider(stats, profile).coerceAtMost(ach.target)
-                    RoyalCard(
-                        borderColor = if (unlocked) RoyalGoldBright else MaterialTheme.colorScheme.outline,
-                        onClick = onOpenStats,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(10.dp),
-                        ) {
-                            Icon(
-                                imageVector = if (unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.WorkspacePremium,
-                                contentDescription = ach.title,
-                                tint = if (unlocked) SuccessEmerald else CoinAmber,
-                                modifier = Modifier.size(24.dp),
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = ach.title,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center,
-                            )
-                            Text(
-                                text = if (unlocked) "Done!" else "$prog/${ach.target}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (unlocked) SuccessEmerald else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            // ── FREE BOARD THEMES (LIVE, PERSISTED) ──
-            SectionHeading(title = "Free Board Themes", icon = Icons.Rounded.Palette)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                BoardTheme.entries.forEach { theme ->
-                    val selected = theme == boardTheme
-                    val frameTop = Color(theme.frameColors.first())
-                    val borderCol = Color(theme.borderColors.first())
-                    RoyalCard(
-                        borderColor = if (selected) RoyalGoldBright else MaterialTheme.colorScheme.outline,
-                        onClick = { onSelectBoardTheme(theme) },
-                        modifier = Modifier.weight(1f).testTag("board_theme_${theme.name.lowercase()}"),
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(frameTop)
-                                    .border(2.dp, borderCol, RoundedCornerShape(10.dp)),
-                            ) {
-                                if (selected) {
-                                    Icon(
-                                        Icons.Rounded.CheckCircle,
-                                        contentDescription = "Selected theme",
-                                        tint = RoyalGoldBright,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(5.dp))
-                            Text(
-                                text = theme.label.split(" ").first(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            // ── RECENT MATCH RESULTS ──
-            SectionHeading(title = "Recent Matches", icon = Icons.Rounded.History)
-            Spacer(Modifier.height(8.dp))
-            if (stats.recentMatches.isEmpty()) {
-                RoyalCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "No matches yet. Play your first game to record victories here!",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                }
-            } else {
-                stats.recentMatches.take(2).forEach { m ->
-                    val wPal = m.winnerColor.palette()
-                    RoyalCard(
-                        borderColor = wPal.primary.copy(alpha = 0.45f),
-                        onClick = { onOpenMatchDetail(m) },
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(12.dp),
-                        ) {
-                            PlayerAvatarBadge(
-                                avatarId = m.winnerAvatarId,
-                                size = 34.dp,
-                                borderWidth = 2.dp,
-                                borderColor = wPal.primary,
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "${m.winnerName} won • ${m.mode.label}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = "${m.resultLabel} • ${m.totalTurns} turns • ${formatMatchDuration(m.durationSeconds)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = "+${m.totalCoinsAwarded}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = CoinAmber,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                if (m.totalXpAwarded > 0) {
-                                    Text(
-                                        text = "+${m.totalXpAwarded} XP",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = VibrantViolet,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(10.dp))
-
             // ── HOW TO PLAY ──
             InteractiveScaleCard(
-                borderColor = LudoGreen.copy(alpha = 0.45f),
+                borderColor = MaterialTheme.colorScheme.outline,
                 onClick = onOpenRules,
                 modifier = Modifier.fillMaxWidth().testTag("home_rules_button"),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(15.dp),
+                    modifier = Modifier.padding(14.dp),
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(13.dp))
-                            .background(LudoGreen.copy(alpha = 0.22f)),
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(VibrantViolet.copy(alpha = 0.22f)),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.MenuBook,
                             contentDescription = "How to play",
-                            tint = LudoGreen,
+                            tint = VibrantVioletLight,
                             modifier = Modifier.size(22.dp),
                         )
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("How to Play", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Learn rules, safe stars & capture bonuses", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Rules, safe stars & capture bonuses", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.no_login_note),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                textAlign = TextAlign.Center,
-            )
             Spacer(Modifier.height(14.dp))
         }
     }
@@ -1079,29 +736,6 @@ private fun HomeModeTile(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-    }
-}
-
-@Composable
-private fun HomeStatMini(
-    label: String,
-    value: String,
-    accent: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    RoyalCard(
-        borderColor = accent.copy(alpha = 0.35f),
-        onClick = onClick,
-        modifier = modifier,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
-        ) {
-            Text(value, style = MaterialTheme.typography.titleLarge, color = accent, fontWeight = FontWeight.Bold)
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

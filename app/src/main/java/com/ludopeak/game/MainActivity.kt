@@ -168,10 +168,7 @@ fun LudoKingdomApp(
                 LudoScreen.HOME -> HomeScreen(
                     profile = state.profile,
                     stats = state.stats,
-                    boardTheme = state.settings.boardTheme,
                     savedGame = state.savedGame,
-                    canClaimDaily = state.canClaimDaily,
-                    isOnline = state.isOnline,
                     onEditProfile = { vm.navigateTo(LudoScreen.PROFILE) },
                     onOpenDailyReward = { vm.navigateTo(LudoScreen.REWARDS) },
                     onPlayClick = { vm.navigateTo(LudoScreen.MODE_SELECT) },
@@ -180,10 +177,7 @@ fun LudoKingdomApp(
                     onLocalMultiplayerClick = { vm.selectModeForSetup(GameMode.LOCAL) },
                     onFriendsClick = vm::openComingSoon,
                     onResumeGame = vm::resumeSavedGame,
-                    onSelectBoardTheme = vm::setBoardTheme,
                     onOpenRules = { vm.navigateTo(LudoScreen.RULES) },
-                    onOpenStats = { vm.navigateTo(LudoScreen.STATS) },
-                    onOpenMatchDetail = vm::openMatchDetail,
                     onOpenSettings = { vm.navigateTo(LudoScreen.SETTINGS) },
                 )
 
