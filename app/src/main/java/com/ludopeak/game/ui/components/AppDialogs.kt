@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.ludopeak.game.data.GuestProfile
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.ui.theme.CoinAmber
 import com.ludopeak.game.ui.theme.DangerCrimson
 import com.ludopeak.game.ui.theme.IvoryText
@@ -179,7 +180,7 @@ fun ProfileEditorDialog(
                 )
                 Spacer(Modifier.height(18.dp))
                 RoyalGlossButton(
-                    text = "Save Profile",
+                    text = tr().saveProfile,
                     onClick = { onSave(name, avatarId) },
                     modifier = Modifier.fillMaxWidth(),
                     testTag = "save_profile_button",
@@ -224,7 +225,7 @@ fun DailyRewardDialog(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Daily Free Reward",
+                    text = tr().dailyFreeReward,
                     style = MaterialTheme.typography.headlineMedium,
                     color = RoyalGoldBright,
                 )
@@ -327,7 +328,7 @@ fun DailyRewardDialog(
                     )
                     Spacer(Modifier.height(12.dp))
                     RoyalGlossButton(
-                        text = "Close",
+                        text = tr().close,
                         onClick = onDismiss,
                         gradientColors = listOf(RoyalNavySurface, RoyalNavySurface),
                         contentColor = IvoryText,
@@ -369,7 +370,7 @@ fun ComingSoonDialog(onDismiss: () -> Unit) {
                 BadgeChip("STAGE 2", RoyalGold, Color(0xFF281A00))
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Play with Friends",
+                    text = tr().playWithFriends,
                     style = MaterialTheme.typography.headlineMedium,
                     color = IvoryText,
                 )
@@ -382,7 +383,7 @@ fun ComingSoonDialog(onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(20.dp))
                 RoyalGlossButton(
-                    text = "Got It",
+                    text = tr().gotIt,
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -406,6 +407,7 @@ fun PauseMenuDialog(
     onExitHome: () -> Unit,
     onExitMatchWithoutSaving: () -> Unit = onExitHome,
 ) {
+    val s = tr()
     Dialog(onDismissRequest = onResume) {
         Surface(
             shape = RoundedCornerShape(26.dp),
@@ -417,13 +419,13 @@ fun PauseMenuDialog(
                 modifier = Modifier.padding(22.dp),
             ) {
                 Text(
-                    text = "Game Paused",
+                    text = s.gamePaused,
                     style = MaterialTheme.typography.headlineLarge,
                     color = RoyalGoldBright,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Resume, save & exit, or exit match",
+                    text = s.pauseSubtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MutedSlate,
                 )
@@ -444,7 +446,7 @@ fun PauseMenuDialog(
                         tint = if (soundEnabled) RoyalGoldBright else MutedSlate,
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("Sound FX", style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
+                    Text(s.soundFx, style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
                     Switch(
                         checked = soundEnabled,
                         onCheckedChange = { onToggleSound() },
@@ -466,7 +468,7 @@ fun PauseMenuDialog(
                         tint = if (musicEnabled) RoyalGoldBright else MutedSlate,
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("Music", style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
+                    Text(s.music, style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
                     Switch(
                         checked = musicEnabled,
                         onCheckedChange = { onToggleMusic() },
@@ -488,7 +490,7 @@ fun PauseMenuDialog(
                         tint = if (vibrationEnabled) RoyalGoldBright else MutedSlate,
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("Vibration", style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
+                    Text(s.vibration, style = MaterialTheme.typography.titleMedium, color = IvoryText, modifier = Modifier.weight(1f))
                     Switch(
                         checked = vibrationEnabled,
                         onCheckedChange = { onToggleVibration() },
@@ -503,13 +505,13 @@ fun PauseMenuDialog(
                     ) {
                         Icon(Icons.Rounded.Tune, contentDescription = null, tint = RoyalGoldBright, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Volume Sliders", color = RoyalGoldBright, style = MaterialTheme.typography.labelLarge)
+                        Text(s.volumeSliders, color = RoyalGoldBright, style = MaterialTheme.typography.labelLarge)
                     }
                 }
 
                 Spacer(Modifier.height(12.dp))
                 RoyalGlossButton(
-                    text = "Resume Game",
+                    text = s.resumeGame,
                     icon = Icons.Rounded.PlayArrow,
                     onClick = onResume,
                     modifier = Modifier.fillMaxWidth(),
@@ -521,7 +523,7 @@ fun PauseMenuDialog(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     RoyalGlossButton(
-                        text = "Rules",
+                        text = s.rules,
                         icon = Icons.AutoMirrored.Rounded.MenuBook,
                         onClick = onOpenRules,
                         gradientColors = listOf(RoyalNavySurface, Color(0xFF1A2847)),
@@ -530,7 +532,7 @@ fun PauseMenuDialog(
                         modifier = Modifier.weight(1f),
                     )
                     RoyalGlossButton(
-                        text = "Restart",
+                        text = s.restart,
                         icon = Icons.Rounded.Refresh,
                         onClick = onRestart,
                         gradientColors = listOf(Color(0xFFDC2626), Color(0xFF991B1B)),
@@ -542,7 +544,7 @@ fun PauseMenuDialog(
                 }
                 Spacer(Modifier.height(10.dp))
                 RoyalGlossButton(
-                    text = "Save Match & Exit",
+                    text = s.saveMatchAndExit,
                     icon = Icons.Rounded.Home,
                     onClick = onExitHome,
                     gradientColors = listOf(RoyalNavySurface, Color(0xFF16213A)),
@@ -553,7 +555,7 @@ fun PauseMenuDialog(
                 )
                 Spacer(Modifier.height(10.dp))
                 RoyalGlossButton(
-                    text = "Exit Match",
+                    text = s.exitMatch,
                     icon = Icons.AutoMirrored.Rounded.ExitToApp,
                     onClick = onExitMatchWithoutSaving,
                     gradientColors = listOf(Color(0xFF7F1D1D), Color(0xFF450A0A)),
@@ -600,7 +602,7 @@ fun ConfirmActionDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(48.dp),
                     ) {
-                        Text("Cancel", color = MutedSlate, style = MaterialTheme.typography.labelLarge)
+                        Text(tr().cancel, color = MutedSlate, style = MaterialTheme.typography.labelLarge)
                     }
                     RoyalGlossButton(
                         text = confirmText,

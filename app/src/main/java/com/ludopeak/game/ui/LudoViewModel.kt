@@ -216,9 +216,6 @@ data class LudoUiState(
     val showAudioControlsDialog: Boolean = false,
     val selectedMatchDetail: MatchSummary? = null,
     val isOnline: Boolean = true,
-    val cloudUserEmail: String? = null,
-    val isCloudSyncing: Boolean = false,
-    val cloudSyncMessage: String? = null,
     val loadState: com.ludopeak.game.ui.components.UiLoadState = com.ludopeak.game.ui.components.UiLoadState.Loading,
     val lastDailyClaimedCoins: Int? = null,
 ) {
@@ -232,7 +229,6 @@ data class LudoUiState(
 class LudoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: GameSessionRepository = LocalGuestRepository(application)
-    private val cloudSyncRepository = com.ludopeak.game.cloud.CloudSyncRepository(application)
     val gameController = com.ludopeak.game.game.LudoGameController()
     val soundManager = SoundManager(application)
     private val networkMonitor = com.ludopeak.game.network.NetworkStatusMonitor(application)
@@ -560,69 +556,6 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun onCloudAuthChanged(email: String?) {
-        _uiState.update {
-            it.copy(
-                cloudUserEmail = email,
-                cloudSyncMessage = if (email.isNullOrBlank()) null else "Signed in • Ready to sync",
-            )
-        }
-        if (!email.isNullOrBlank()) {
-            syncWithCloud()
-        }
-    }
-
-    fun onCloudAuthError(message: String) {
-        _uiState.update { it.copy(cloudSyncMessage = "Sign-in error: $message") }
-    }
-
-    fun syncWithCloud() {
-        val state = _uiState.value
-        if (!state.isOnline) {
-            _uiState.update { it.copy(cloudSyncMessage = "Offline — connect to sync.") }
-            return
-        }
-        if (state.cloudUserEmail.isNullOrBlank() || state.isCloudSyncing) return
-
-        _uiState.update { it.copy(isCloudSyncing = true, cloudSyncMessage = "Syncing with Firebase...") }
-        viewModelScope.launch {
-            val remoteResult = cloudSyncRepository.fetchProfile()
-            if (remoteResult.isFailure) {
-                val msg = remoteResult.exceptionOrNull()?.localizedMessage ?: "Cloud sync failed."
-                _uiState.update { it.copy(isCloudSyncing = false, cloudSyncMessage = "Sync failed: $msg") }
-                return@launch
-            }
-
-            // Merge non-destructively: keep the higher coin balance & match count when restoring
-            val remote = remoteResult.getOrNull()
-            var profileToPush = _uiState.value.profile
-            val statsToPush = _uiState.value.stats
-            if (remote != null && remote.coins > profileToPush.coins.toLong()) {
-                profileToPush = profileToPush.copy(coins = remote.coins.toInt())
-                repository.saveProfile(profileToPush)
-                _uiState.update { it.copy(profile = profileToPush) }
-            }
-
-            val pushProfileRes = cloudSyncRepository.pushProfile(profileToPush, statsToPush)
-            if (pushProfileRes.isFailure) {
-                val msg = pushProfileRes.exceptionOrNull()?.localizedMessage ?: "Upload failed."
-                _uiState.update { it.copy(isCloudSyncing = false, cloudSyncMessage = "Sync failed: $msg") }
-                return@launch
-            }
-
-            statsToPush.recentMatches.take(5).forEach { match ->
-                cloudSyncRepository.pushMatchSummary(match)
-            }
-
-            _uiState.update {
-                it.copy(
-                    isCloudSyncing = false,
-                    cloudSyncMessage = "Synced to Firebase just now",
-                )
-            }
-        }
-    }
-
     fun openMatchDetail(match: MatchSummary) {
         soundManager.playTap()
         _uiState.update { it.copy(selectedMatchDetail = match) }
@@ -685,6 +618,12 @@ class LudoViewModel(application: Application) : AndroidViewModel(application) {
     fun setThemeMode(mode: com.ludopeak.game.data.ThemeMode) {
         soundManager.playTap()
         updateSettings { it.copy(themeMode = mode) }
+    }
+
+    fun setLanguage(language: com.ludopeak.game.data.AppLanguage) {
+        soundManager.playTap()
+        updateSettings { it.copy(language = language) }
+        showToast("${language.nativeName} (${language.englishName})")
     }
 
     fun setBoardTheme(boardTheme: com.ludopeak.game.data.BoardTheme) {

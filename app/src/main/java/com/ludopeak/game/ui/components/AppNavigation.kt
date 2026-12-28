@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.ui.LudoScreen
 import com.ludopeak.game.ui.theme.LocalIsDarkTheme
 import com.ludopeak.game.ui.theme.RoyalGoldBright
@@ -93,11 +94,21 @@ fun LudoAdaptiveNavShell(
         return
     }
 
+    val s = tr()
     val isDark = LocalIsDarkTheme.current
     val navBg = if (isDark) RoyalNavyDark.copy(alpha = 0.96f) else MaterialTheme.colorScheme.surface
     val indicatorColor = VibrantViolet.copy(alpha = if (isDark) 0.34f else 0.16f)
     val selectedTint = if (isDark) RoyalGoldBright else MaterialTheme.colorScheme.primary
     val unselectedTint = MaterialTheme.colorScheme.onSurfaceVariant
+
+    fun localizedLabel(screen: LudoScreen): String = when (screen) {
+        LudoScreen.HOME -> s.navHome
+        LudoScreen.MODE_SELECT -> s.navPlay
+        LudoScreen.REWARDS -> s.navRewards
+        LudoScreen.STATS -> s.navStats
+        LudoScreen.PROFILE -> s.navProfile
+        else -> ""
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 680.dp
@@ -112,17 +123,18 @@ fun LudoAdaptiveNavShell(
                 ) {
                     PRIMARY_NAV_TABS.forEach { tab ->
                         val selected = currentScreen == tab.screen
+                        val label = localizedLabel(tab.screen).ifBlank { tab.label }
                         NavigationRailItem(
                             selected = selected,
                             onClick = { onSelectTab(tab.screen) },
                             icon = {
                                 NavTabIconWithDot(
                                     icon = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    label = tab.label,
+                                    label = label,
                                     showRewardDot = tab.screen == LudoScreen.REWARDS && canClaimDaily && !selected,
                                 )
                             },
-                            label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = selectedTint,
                                 selectedTextColor = selectedTint,
@@ -152,19 +164,20 @@ fun LudoAdaptiveNavShell(
                 ) {
                     PRIMARY_NAV_TABS.forEach { tab ->
                         val selected = currentScreen == tab.screen
+                        val label = localizedLabel(tab.screen).ifBlank { tab.label }
                         NavigationBarItem(
                             selected = selected,
                             onClick = { onSelectTab(tab.screen) },
                             icon = {
                                 NavTabIconWithDot(
                                     icon = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    label = tab.label,
+                                    label = label,
                                     showRewardDot = tab.screen == LudoScreen.REWARDS && canClaimDaily && !selected,
                                 )
                             },
                             label = {
                                 Text(
-                                    text = tab.label,
+                                    text = label,
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,

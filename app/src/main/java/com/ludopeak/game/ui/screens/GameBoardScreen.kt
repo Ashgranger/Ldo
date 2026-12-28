@@ -61,6 +61,8 @@ import com.ludopeak.game.data.TokenStyle
 import com.ludopeak.game.game.GameState
 import com.ludopeak.game.game.PlayerColor
 import com.ludopeak.game.game.TurnPhase
+import com.ludopeak.game.i18n.gameModeLabel
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.ui.ActiveTokenAnimation
 import com.ludopeak.game.ui.CaptureBurstEffect
 import com.ludopeak.game.ui.components.LudoBoardCanvas
@@ -107,6 +109,7 @@ fun GameBoardScreen(
     tokenAnimationsEnabled: Boolean = true,
     isOnline: Boolean = true,
 ) {
+    val s = tr()
     val activePlayer = gameState.currentPlayer
     val activePalette = activePlayer.color.palette()
     val audioOn = soundEnabled || musicEnabled
@@ -165,14 +168,14 @@ fun GameBoardScreen(
                     Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = gameState.mode.label,
+                            text = gameModeLabel(gameState.mode, s),
                             style = MaterialTheme.typography.titleMedium,
                             color = RoyalGoldBright,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "Turn #${gameState.turnNumber} • ${if (gameState.isGameOver) "Finished" else "${activePlayer.name}'s turn"}",
+                            text = "${s.turnPrefix} #${gameState.turnNumber} • ${if (gameState.isGameOver) s.finished else "${activePlayer.name}${s.turnSuffix}"}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedSlate,
                             maxLines = 1,
@@ -192,13 +195,13 @@ fun GameBoardScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.WifiOff,
-                                    contentDescription = "Playing offline",
+                                    contentDescription = s.offline,
                                     tint = RoyalGoldBright,
                                     modifier = Modifier.size(12.dp),
                                 )
                                 Spacer(Modifier.width(3.dp))
                                 Text(
-                                    text = "Offline",
+                                    text = s.offline,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = RoyalGoldBright,
                                     fontWeight = FontWeight.Bold,

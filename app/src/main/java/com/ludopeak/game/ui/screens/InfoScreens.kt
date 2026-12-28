@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Highlight
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.MusicNote
@@ -92,6 +93,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ludopeak.game.data.AchievementsCatalog
 import com.ludopeak.game.data.AnimationSpeed
+import com.ludopeak.game.data.AppLanguage
 import com.ludopeak.game.data.BoardTheme
 import com.ludopeak.game.data.DiceStyle
 import com.ludopeak.game.data.GameSettings
@@ -99,6 +101,10 @@ import com.ludopeak.game.data.GuestProfile
 import com.ludopeak.game.data.PlayerStats
 import com.ludopeak.game.data.ThemeMode
 import com.ludopeak.game.data.TokenStyle
+import com.ludopeak.game.i18n.animationSpeedLabel
+import com.ludopeak.game.i18n.difficultyLabel
+import com.ludopeak.game.i18n.themeModeLabel
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.game.AiDifficulty
 import com.ludopeak.game.game.GameMode
 import com.ludopeak.game.game.MatchSummary
@@ -148,46 +154,47 @@ private data class RuleCardData(
 
 @Composable
 fun RulesScreen(onBack: () -> Unit) {
-    val rules = remember {
+    val s = tr()
+    val rules = remember(s) {
         listOf(
             RuleCardData(
-                title = "Objective",
+                title = s.ruleObjective,
                 description = "Be the first player to move all 4 of your tokens from your home yard around the 52-cell track and into the center Royal Finish triangle.",
                 icon = Icons.Rounded.Flag,
                 accent = RoyalGoldBright,
             ),
             RuleCardData(
-                title = "Leaving Home",
+                title = s.ruleLeavingHome,
                 description = "You must roll a 6 to release a token from your home yard onto your colored starting square. Rolling a 6 also awards an extra turn!",
                 icon = Icons.Rounded.Casino,
                 accent = LudoRed,
             ),
             RuleCardData(
-                title = "Three Sixes Rule",
+                title = s.ruleThreeSixes,
                 description = "Fortune favors restraint: rolling three consecutive 6s in one turn forfeits your turn and passes play to the next player.",
                 icon = Icons.Rounded.Bolt,
                 accent = LudoYellow,
             ),
             RuleCardData(
-                title = "Capturing Opponents",
+                title = s.ruleCapturing,
                 description = "Land directly on an opponent's token on any non-safe square to send it back to their home yard. Every capture grants you a bonus extra turn!",
                 icon = Icons.Rounded.GpsFixed,
                 accent = DangerCrimson,
             ),
             RuleCardData(
-                title = "Safe Squares & Stars",
+                title = s.ruleSafeSquares,
                 description = "The 4 colored starting squares and 4 golden star squares are Safe Zones. Tokens resting on them—or inside their own home lane—cannot be captured.",
                 icon = Icons.Rounded.Shield,
                 accent = LudoGreen,
             ),
             RuleCardData(
-                title = "Exact Finish Required",
+                title = s.ruleExactFinish,
                 description = "To enter the center finish triangle, you must roll the exact remaining number of spaces. Reaching home grants an extra turn if you still have tokens left.",
                 icon = Icons.Rounded.Star,
                 accent = LudoBlue,
             ),
             RuleCardData(
-                title = "Fair Play & Auto-Skip",
+                title = s.ruleFairPlay,
                 description = "Only legal moves glow and can be tapped. If no token can legally move for your rolled number, your turn automatically skips to the next player.",
                 icon = Icons.Rounded.CheckCircle,
                 accent = SuccessEmerald,
@@ -203,7 +210,7 @@ fun RulesScreen(onBack: () -> Unit) {
                 .widthIn(max = 600.dp)
                 .align(Alignment.TopCenter),
         ) {
-            RoyalTopBar(title = "Game Rules", onBack = onBack)
+            RoyalTopBar(title = s.gameRules, onBack = onBack)
 
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -241,7 +248,7 @@ fun RulesScreen(onBack: () -> Unit) {
                 }
                 Spacer(Modifier.height(6.dp))
                 RoyalGlossButton(
-                    text = "Back to Game",
+                    text = s.backToGame,
                     onClick = onBack,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -267,6 +274,7 @@ fun SettingsScreen(
     onEditProfile: () -> Unit,
     onUpdateAvatar: (Int) -> Unit,
     onSelectTheme: (ThemeMode) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit = {},
     onSelectBoardTheme: (BoardTheme) -> Unit,
     onSelectDiceStyle: (DiceStyle) -> Unit,
     onSelectTokenStyle: (TokenStyle) -> Unit,
@@ -286,11 +294,13 @@ fun SettingsScreen(
     onResetStats: () -> Unit,
     onResetAllProgress: () -> Unit,
 ) {
+    val s = tr()
     var showResetConfirm by remember { mutableStateOf(false) }
     var showResetAllConfirm by remember { mutableStateOf(false) }
     val frame = profileFramePreset(profile.accentFrameId)
     val coroutineScope = rememberCoroutineScope()
 
+    val languageSection = remember { BringIntoViewRequester() }
     val audioSection = remember { BringIntoViewRequester() }
     val gameplaySection = remember { BringIntoViewRequester() }
     val visualsSection = remember { BringIntoViewRequester() }
@@ -307,7 +317,7 @@ fun SettingsScreen(
                 .widthIn(max = 600.dp)
                 .align(Alignment.TopCenter),
         ) {
-            RoyalTopBar(title = "Settings", onBack = onBack)
+            RoyalTopBar(title = s.settings, onBack = onBack)
 
             // Quick Section Jump Chips
             Row(
@@ -318,25 +328,31 @@ fun SettingsScreen(
                     .padding(horizontal = 18.dp, vertical = 4.dp),
             ) {
                 SectionJumpChip(
-                    label = "Audio",
+                    label = s.language,
+                    icon = Icons.Rounded.Language,
+                    onClick = { coroutineScope.launch { languageSection.bringIntoView() } },
+                    testTag = "settings_jump_language",
+                )
+                SectionJumpChip(
+                    label = s.chipAudio,
                     icon = Icons.AutoMirrored.Rounded.VolumeUp,
                     onClick = { coroutineScope.launch { audioSection.bringIntoView() } },
                     testTag = "settings_jump_audio",
                 )
                 SectionJumpChip(
-                    label = "Gameplay",
+                    label = s.chipGameplay,
                     icon = Icons.Rounded.SportsEsports,
                     onClick = { coroutineScope.launch { gameplaySection.bringIntoView() } },
                     testTag = "settings_jump_gameplay",
                 )
                 SectionJumpChip(
-                    label = "Visuals",
+                    label = s.chipVisuals,
                     icon = Icons.Rounded.Palette,
                     onClick = { coroutineScope.launch { visualsSection.bringIntoView() } },
                     testTag = "settings_jump_visuals",
                 )
                 SectionJumpChip(
-                    label = "Data & Privacy",
+                    label = s.chipData,
                     icon = Icons.Rounded.Shield,
                     onClick = { coroutineScope.launch { dataSection.bringIntoView() } },
                     testTag = "settings_jump_data",
@@ -450,7 +466,7 @@ fun SettingsScreen(
                             Icon(Icons.Rounded.Person, contentDescription = null, tint = RoyalGoldBright, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Quick Avatar",
+                                text = s.quickAvatar,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -491,11 +507,98 @@ fun SettingsScreen(
                 }
 
                 // ============================================================
+                // LANGUAGE SETTINGS
+                // ============================================================
+                Spacer(Modifier.height(2.dp))
+                Box(modifier = Modifier.bringIntoViewRequester(languageSection)) {
+                    SectionHeading(title = s.chooseLanguage, icon = Icons.Rounded.Language)
+                }
+
+                RoyalCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(16.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = s.languageSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            BadgeChip(
+                                text = settings.language.code.uppercase(),
+                                containerColor = RoyalGold.copy(alpha = 0.24f),
+                                contentColor = if (LocalIsDarkTheme.current) RoyalGoldBright else Color(0xFFB45309),
+                            )
+                        }
+                        AppLanguage.entries.chunked(2).forEach { pair ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                pair.forEach { lang ->
+                                    val selected = settings.language == lang
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = if (selected) RoyalGold.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(
+                                            width = if (selected) 2.dp else 1.dp,
+                                            color = if (selected) RoyalGoldBright else RoyalGold.copy(alpha = 0.22f),
+                                        ),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .clickable { onSelectLanguage(lang) }
+                                            .testTag("setting_language_${lang.code}"),
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = lang.nativeName,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                                    color = if (selected) {
+                                                        if (LocalIsDarkTheme.current) RoyalGoldBright else Color(0xFFB45309)
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurface
+                                                    },
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Text(
+                                                    text = lang.englishName,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            if (selected) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.CheckCircle,
+                                                    contentDescription = lang.englishName,
+                                                    tint = if (LocalIsDarkTheme.current) RoyalGoldBright else Color(0xFFB45309),
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ============================================================
                 // AUDIO SETTINGS
                 // ============================================================
                 Spacer(Modifier.height(2.dp))
                 Box(modifier = Modifier.bringIntoViewRequester(audioSection)) {
-                    SectionHeading(title = "Audio Settings", icon = Icons.AutoMirrored.Rounded.VolumeUp)
+                    SectionHeading(title = s.audioSettings, icon = Icons.AutoMirrored.Rounded.VolumeUp)
                 }
 
                 RoyalCard(modifier = Modifier.fillMaxWidth()) {
@@ -509,7 +612,7 @@ fun SettingsScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Master Volume",
+                                text = s.masterVolume,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f),
@@ -533,7 +636,7 @@ fun SettingsScreen(
                         Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "Music Volume",
+                                text = s.musicVolume,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f),
@@ -556,7 +659,7 @@ fun SettingsScreen(
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "Effects Volume",
+                                text = s.effectsVolume,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f),
@@ -582,7 +685,7 @@ fun SettingsScreen(
 
                 SettingToggleRow(
                     icon = Icons.Rounded.MusicNote,
-                    title = "Background Music",
+                    title = s.backgroundMusic,
                     subtitle = "Gentle royal board-game melody during matches",
                     checked = settings.musicEnabled,
                     onToggle = onToggleMusic,
@@ -590,7 +693,7 @@ fun SettingsScreen(
                 )
                 SettingToggleRow(
                     icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                    title = "Sound Effects",
+                    title = s.soundEffects,
                     subtitle = "Dice rolls, token hops, captures, and victory fanfare",
                     checked = settings.soundEnabled,
                     onToggle = onToggleSound,
@@ -598,7 +701,7 @@ fun SettingsScreen(
                 )
                 SettingToggleRow(
                     icon = Icons.Rounded.Vibration,
-                    title = "Haptic Vibration",
+                    title = s.hapticVibration,
                     subtitle = "Gentle tactile pulse on rolls and captures",
                     checked = settings.vibrationEnabled,
                     onToggle = onToggleVibration,
@@ -610,13 +713,13 @@ fun SettingsScreen(
                 // ============================================================
                 Spacer(Modifier.height(2.dp))
                 Box(modifier = Modifier.bringIntoViewRequester(gameplaySection)) {
-                    SectionHeading(title = "Gameplay Settings", icon = Icons.Rounded.SportsEsports)
+                    SectionHeading(title = s.gameplaySettings, icon = Icons.Rounded.SportsEsports)
                 }
 
                 // Default Game Mode
                 RoyalCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Default Game Mode", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(s.defaultGameMode, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Text(
                             "Pre-selected when opening the Match Lobby",
                             style = MaterialTheme.typography.bodySmall,
@@ -663,7 +766,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.SmartToy, contentDescription = null, tint = RoyalGoldBright, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Default AI Difficulty", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(s.defaultAiDifficulty, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         }
                         Text(
                             "Used for Quick Play and as the default lobby difficulty",
@@ -692,10 +795,12 @@ fun SettingsScreen(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            text = diff.label,
+                                            text = difficultyLabel(diff, s),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = if (selected) Color(0xFF1A1200) else MaterialTheme.colorScheme.onSurface,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
@@ -706,7 +811,7 @@ fun SettingsScreen(
 
                 SettingToggleRow(
                     icon = Icons.Rounded.Casino,
-                    title = "Dice Animations",
+                    title = s.diceAnimations,
                     subtitle = "Tumbling roll spin and pulsing ready halo",
                     checked = settings.diceAnimationEnabled,
                     onToggle = onToggleDiceAnimation,
@@ -714,7 +819,7 @@ fun SettingsScreen(
                 )
                 SettingToggleRow(
                     icon = Icons.Rounded.AutoAwesome,
-                    title = "Token Animations",
+                    title = s.tokenAnimations,
                     subtitle = "Step-by-step hops, lifts, and capture flights",
                     checked = settings.tokenAnimationEnabled,
                     onToggle = onToggleTokenAnimation,
@@ -727,7 +832,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Speed, contentDescription = null, tint = RoyalGoldBright)
                             Spacer(Modifier.width(10.dp))
-                            Text("Animation Speed", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(s.animationSpeed, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -745,9 +850,11 @@ fun SettingsScreen(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            text = speed.label,
+                                            text = animationSpeedLabel(speed, s),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = if (selected) Color(0xFF281A00) else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
@@ -758,7 +865,7 @@ fun SettingsScreen(
 
                 SettingToggleRow(
                     icon = Icons.Rounded.Highlight,
-                    title = "Gameplay Hints",
+                    title = s.gameplayHints,
                     subtitle = "Highlight valid movable tokens on your turn",
                     checked = settings.highlightValidMoves,
                     onToggle = onToggleHighlight,
@@ -766,7 +873,7 @@ fun SettingsScreen(
                 )
                 SettingToggleRow(
                     icon = Icons.Rounded.Refresh,
-                    title = "Confirm Before Restart",
+                    title = s.confirmBeforeRestart,
                     subtitle = "Ask before discarding an active match",
                     checked = settings.confirmRestart,
                     onToggle = onToggleConfirmRestart,
@@ -778,13 +885,13 @@ fun SettingsScreen(
                 // ============================================================
                 Spacer(Modifier.height(2.dp))
                 Box(modifier = Modifier.bringIntoViewRequester(visualsSection)) {
-                    SectionHeading(title = "Visual Settings", icon = Icons.Rounded.Palette)
+                    SectionHeading(title = s.visualSettings, icon = Icons.Rounded.Palette)
                 }
 
                 // App Appearance Theme (Dark / Light / System)
                 RoyalCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Appearance", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(s.appearance, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             ThemeMode.entries.forEach { mode ->
@@ -802,9 +909,11 @@ fun SettingsScreen(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
-                                            text = mode.label,
+                                            text = themeModeLabel(mode, s),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                 }
@@ -817,7 +926,7 @@ fun SettingsScreen(
                 RoyalCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Board Theme", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                            Text(s.boardTheme, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                             BadgeChip(text = "Free Offline", containerColor = SuccessEmerald.copy(alpha = 0.25f), contentColor = if (LocalIsDarkTheme.current) Color(0xFF86EFAC) else Color(0xFF065F46))
                         }
                         BoardTheme.entries.chunked(2).forEach { pair ->
@@ -875,7 +984,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Style, contentDescription = null, tint = RoyalGoldBright, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Dice Style", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(s.diceStyle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         }
                         DiceStyle.entries.chunked(2).forEach { pair ->
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -929,7 +1038,7 @@ fun SettingsScreen(
                 // Token Styles with live Canvas swatch previews
                 RoyalCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Token Style", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(s.tokenStyle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         TokenStyle.entries.chunked(2).forEach { pair ->
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                                 pair.forEach { style ->
@@ -982,7 +1091,7 @@ fun SettingsScreen(
                 // ============================================================
                 Spacer(Modifier.height(4.dp))
                 Box(modifier = Modifier.bringIntoViewRequester(dataSection)) {
-                    SectionHeading(title = "Data & Privacy", icon = Icons.Rounded.Shield)
+                    SectionHeading(title = s.chipData, icon = Icons.Rounded.Shield)
                 }
 
                 RoyalCard(
@@ -999,7 +1108,7 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = DangerCrimson)
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Reset Statistics & History", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(s.resetStatsHistory, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text("Clears local wins, match history, XP bonuses, and achievements. Keeps nickname, coins & settings.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -1019,7 +1128,7 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = DangerCrimson)
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Reset All Progress", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(s.resetAllProgress, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text("Erases nickname, avatar, coins, XP, daily streak, statistics, achievements & any saved match.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -1036,7 +1145,7 @@ fun SettingsScreen(
                             Text("Ludo Peak — Privacy & Data (v1.0)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                "Play 100% offline with a local guest profile stored on this device. Optional Google Sign-In lets you back up coins, stats, and match history securely to Firebase. Virtual coins and themes are free and have zero monetary value.",
+                                "Play 100% offline with a local guest profile stored on this device — no login required. Virtual coins and themes are free and have zero monetary value.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1045,7 +1154,7 @@ fun SettingsScreen(
                 }
 
                 RoyalGlossButton(
-                    text = "Return to Home",
+                    text = s.returnToHome,
                     icon = Icons.Rounded.Home,
                     onClick = onReturnHome,
                     modifier = Modifier
@@ -1059,9 +1168,9 @@ fun SettingsScreen(
 
     if (showResetConfirm) {
         ConfirmActionDialog(
-            title = "Reset Statistics?",
+            title = s.resetStatsTitle,
             message = "This will permanently clear your recorded wins, losses, captures, sixes, match history, and unlocked achievements on this device. Your nickname, avatar, coins, and settings will remain.",
-            confirmText = "Reset Stats",
+            confirmText = s.resetStatsTitle.trimEnd('?', '؟'),
             onConfirm = {
                 showResetConfirm = false
                 onResetStats()
@@ -1073,9 +1182,9 @@ fun SettingsScreen(
 
     if (showResetAllConfirm) {
         ConfirmActionDialog(
-            title = "Reset All Progress?",
+            title = s.resetAllTitle,
             message = "This will permanently erase your Guest Player nickname, avatar choice, earned coins (restored to 500), XP, level, daily streak, statistics, achievements, and any saved match on this device.",
-            confirmText = "Reset All",
+            confirmText = s.resetAllTitle.trimEnd('?', '؟'),
             onConfirm = {
                 showResetAllConfirm = false
                 onResetAllProgress()

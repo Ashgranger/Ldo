@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import com.ludopeak.game.game.AiDifficulty
 import com.ludopeak.game.game.GameMode
 import com.ludopeak.game.game.PlayerColor
+import com.ludopeak.game.i18n.difficultyLabel
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.ui.SetupDraft
 import com.ludopeak.game.ui.components.BadgeChip
 import com.ludopeak.game.ui.components.PlayerAvatarBadge
@@ -83,6 +85,7 @@ fun ModeSelectScreen(
     onQuickPlay: () -> Unit,
     onSelectFriends: () -> Unit,
 ) {
+    val s = tr()
     RoyalBackdrop(useVelvetImage = true) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -92,7 +95,7 @@ fun ModeSelectScreen(
                 .widthIn(max = 600.dp)
                 .align(Alignment.TopCenter),
         ) {
-            RoyalTopBar(title = "Choose Game Mode", onBack = onBack)
+            RoyalTopBar(title = s.chooseGameMode, onBack = onBack)
 
             Column(
                 modifier = Modifier
@@ -102,7 +105,7 @@ fun ModeSelectScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 ModeBannerCard(
-                    title = "Computer Mode",
+                    title = s.computerMode,
                     subtitle = "Challenge 1 to 3 smart AI opponents across Easy, Medium, and Hard difficulty.",
                     tag = "OFFLINE • 1–3 BOTS",
                     icon = Icons.Rounded.SmartToy,
@@ -111,7 +114,7 @@ fun ModeSelectScreen(
                     testTag = "mode_computer_button",
                 )
                 ModeBannerCard(
-                    title = "Local Multiplayer",
+                    title = s.localMultiplayer,
                     subtitle = "Pass-and-play with 2, 3, or 4 friends and family right on this device.",
                     tag = "2–4 PLAYERS • SAME DEVICE",
                     icon = Icons.Rounded.People,
@@ -120,7 +123,7 @@ fun ModeSelectScreen(
                     testTag = "mode_local_button",
                 )
                 ModeBannerCard(
-                    title = "Quick Play",
+                    title = s.quickPlay,
                     subtitle = "Jump straight into an instant 1v1 match using your default AI difficulty.",
                     tag = "INSTANT MATCH",
                     icon = Icons.Rounded.Bolt,
@@ -129,9 +132,9 @@ fun ModeSelectScreen(
                     testTag = "mode_quick_button",
                 )
                 ModeBannerCard(
-                    title = "Play with Friends",
+                    title = s.playWithFriends,
                     subtitle = "Online private rooms, invites, matchmaking, and global leaderboards.",
-                    tag = "COMING SOON • STAGE 2",
+                    tag = s.comingSoon.uppercase(),
                     icon = Icons.Rounded.Group,
                     gradientColors = listOf(Color(0xFF475569), Color(0xFF334155)),
                     locked = true,
@@ -228,6 +231,7 @@ fun PlayerSetupScreen(
     onToggleVibration: () -> Unit,
     onStartMatch: () -> Unit,
 ) {
+    val s = tr()
     val validation = androidx.compose.runtime.remember(draft) { draft.validate() }
     var editingAvatarPlayerIdx by androidx.compose.runtime.remember {
         androidx.compose.runtime.mutableStateOf<Int?>(null)
@@ -235,9 +239,9 @@ fun PlayerSetupScreen(
 
     val isPassAndPlay = draft.aiCount == 0
     val lobbySummaryLabel = when {
-        isPassAndPlay -> "${draft.playerCount} Players • Pass & Play"
-        draft.humanCount == 1 -> "${draft.playerCount} Players • 1v${draft.aiCount} vs AI"
-        else -> "${draft.playerCount} Players • ${draft.humanCount} Humans + ${draft.aiCount} AI"
+        isPassAndPlay -> "${draft.playerCount} ${s.playersSuffix} • ${s.passAndPlay}"
+        draft.humanCount == 1 -> "${draft.playerCount} ${s.playersSuffix} • 1v${draft.aiCount} ${s.vsAiBadge}"
+        else -> "${draft.playerCount} ${s.playersSuffix} • ${draft.humanCount} + ${draft.aiCount} AI"
     }
 
     RoyalBackdrop(useVelvetImage = true) {
@@ -250,11 +254,11 @@ fun PlayerSetupScreen(
                 .align(Alignment.TopCenter),
         ) {
             RoyalTopBar(
-                title = "Game Lobby",
+                title = s.gameLobby,
                 onBack = onBack,
                 trailing = {
                     BadgeChip(
-                        text = if (isPassAndPlay) "PASS & PLAY" else "VS AI",
+                        text = if (isPassAndPlay) s.passAndPlay.uppercase() else s.vsAiBadge,
                         containerColor = if (isPassAndPlay) LudoGreen else RoyalGold,
                         contentColor = if (isPassAndPlay) Color.White else Color(0xFF281A00),
                     )
@@ -304,15 +308,15 @@ fun PlayerSetupScreen(
                 Spacer(Modifier.height(16.dp))
 
                 // ── Game Mode Switcher (Human vs Computer / Local Pass-and-Play) ──
-                SectionHeading(title = "Game Mode")
+                SectionHeading(title = s.gameModeHeading)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     val modeOptions = listOf(
-                        Triple(GameMode.COMPUTER, "vs Computer", Icons.Rounded.SmartToy),
-                        Triple(GameMode.LOCAL, "Pass & Play", Icons.Rounded.People),
+                        Triple(GameMode.COMPUTER, s.vsComputer, Icons.Rounded.SmartToy),
+                        Triple(GameMode.LOCAL, s.passAndPlay, Icons.Rounded.People),
                     )
                     modeOptions.forEach { (mode, label, icon) ->
                         val selected = if (mode == GameMode.LOCAL) isPassAndPlay else !isPassAndPlay
@@ -354,7 +358,7 @@ fun PlayerSetupScreen(
 
                 // ── Number of Participants (2, 3, 4) ──
                 Spacer(Modifier.height(16.dp))
-                SectionHeading(title = "Number of Players")
+                SectionHeading(title = s.numberOfPlayers)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -378,7 +382,7 @@ fun PlayerSetupScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = "$count Players",
+                                    text = "$count ${s.playersSuffix}",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = if (selected) Color(0xFF281A00) else IvoryText,
                                     fontWeight = FontWeight.Bold,
@@ -391,7 +395,7 @@ fun PlayerSetupScreen(
                 // ── Global AI Difficulty Preset (when at least 1 AI seat exists) ──
                 if (draft.aiCount > 0) {
                     Spacer(Modifier.height(16.dp))
-                    SectionHeading(title = "All AI Difficulty", icon = Icons.Rounded.SmartToy)
+                    SectionHeading(title = s.allAiDifficulty, icon = Icons.Rounded.SmartToy)
                     Spacer(Modifier.height(8.dp))
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -422,13 +426,13 @@ fun PlayerSetupScreen(
                                     modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
                                 ) {
                                     Text(
-                                        text = diff.label,
+                                        text = difficultyLabel(diff, s),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = if (selected) accent else IvoryText,
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
-                                        text = "+${diff.winCoins} coins",
+                                        text = "+${diff.winCoins} ${s.coinsWord}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MutedSlate,
                                     )
@@ -542,7 +546,7 @@ fun PlayerSetupScreen(
                     )
                 }
                 RoyalGlossButton(
-                    text = "START GAME",
+                    text = s.startGame,
                     icon = Icons.Rounded.PlayArrow,
                     enabled = validation.isValid,
                     onClick = onStartMatch,

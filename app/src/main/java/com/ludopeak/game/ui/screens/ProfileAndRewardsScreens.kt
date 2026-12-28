@@ -64,7 +64,6 @@ import com.ludopeak.game.data.ThemeMode
 import com.ludopeak.game.game.PlayerColor
 import com.ludopeak.game.ui.components.AVATAR_PRESETS
 import com.ludopeak.game.ui.components.BadgeChip
-import com.ludopeak.game.ui.components.CloudSyncCard
 import com.ludopeak.game.ui.components.CoinPill
 import com.ludopeak.game.ui.components.ConfirmActionDialog
 import com.ludopeak.game.ui.components.PROFILE_FRAME_PRESETS
@@ -370,13 +369,6 @@ fun ProfileScreen(
     profile: GuestProfile,
     stats: PlayerStats,
     themeMode: ThemeMode,
-    isOnline: Boolean = true,
-    cloudUserEmail: String? = null,
-    isCloudSyncing: Boolean = false,
-    cloudSyncMessage: String? = null,
-    onCloudAuthChanged: () -> Unit = {},
-    onCloudSyncNow: () -> Unit = {},
-    onCloudAuthError: (String) -> Unit = {},
     onSaveProfile: (String, Int, String, Int, PlayerColor) -> Unit,
     onSelectTheme: (ThemeMode) -> Unit,
     onOpenStats: () -> Unit,
@@ -710,16 +702,6 @@ fun ProfileScreen(
                     )
                 }
 
-                CloudSyncCard(
-                    signedInEmail = cloudUserEmail,
-                    isOnline = isOnline,
-                    isSyncing = isCloudSyncing,
-                    syncStatusMessage = cloudSyncMessage,
-                    onAuthChanged = onCloudAuthChanged,
-                    onSyncNow = onCloudSyncNow,
-                    onAuthError = onCloudAuthError,
-                )
-
                 // Offline notice card
                 RoyalCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -735,7 +717,7 @@ fun ProfileScreen(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "Your guest progress stays saved on this device automatically. Signing in with Google is strictly optional for Firebase cloud backup.",
+                                text = "No login required. Your guest profile, coins, stats, and match history are saved automatically on this device.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

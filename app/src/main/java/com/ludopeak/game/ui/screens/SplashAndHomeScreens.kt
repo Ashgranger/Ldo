@@ -87,6 +87,8 @@ import com.ludopeak.game.R
 import com.ludopeak.game.data.GuestProfile
 import com.ludopeak.game.data.PlayerStats
 import com.ludopeak.game.game.GameState
+import com.ludopeak.game.i18n.gameModeLabel
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.ui.components.AnimatedDice
 import com.ludopeak.game.ui.components.BadgeChip
 import com.ludopeak.game.ui.components.CoinPill
@@ -294,7 +296,7 @@ fun SplashScreen(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "Loading the Kingdom...",
+                text = tr().loadingKingdom,
                 style = MaterialTheme.typography.labelMedium,
                 color = MutedSlate,
             )
@@ -322,6 +324,7 @@ fun HomeScreen(
     onOpenRules: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    val s = tr()
     val isDark = LocalIsDarkTheme.current
     val infinite = rememberInfiniteTransition(label = "home_fx")
     val floatY by infinite.animateFloat(
@@ -428,7 +431,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Settings,
-                        contentDescription = "Settings",
+                        contentDescription = s.settings,
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -467,13 +470,13 @@ fun HomeScreen(
                                 )
                                 Spacer(Modifier.height(10.dp))
                                 Text(
-                                    text = "Roll the Dice.\nClaim the Crown.",
+                                    text = s.heroHeadline,
                                     style = MaterialTheme.typography.headlineLarge.copy(fontSize = 25.sp, lineHeight = 30.sp),
                                     color = Color.White,
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = "Classic Ludo vs AI bots or with friends on one screen.",
+                                    text = s.heroSubtitle,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Color.White.copy(alpha = 0.85f),
                                 )
@@ -516,7 +519,7 @@ fun HomeScreen(
 
                         Spacer(Modifier.height(18.dp))
                         RoyalGlossButton(
-                            text = "PLAY NOW",
+                            text = s.playNow,
                             icon = Icons.Rounded.PlayArrow,
                             onClick = onPlayClick,
                             height = 56.dp,
@@ -548,14 +551,14 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Resume Saved Match", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(s.resumeSavedMatch, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text(
-                                "${savedGame.mode.label} • Turn ${savedGame.turnNumber} • ${savedGame.currentPlayer.name}",
+                                "${gameModeLabel(savedGame.mode, s)} • ${s.turnPrefix} ${savedGame.turnNumber} • ${savedGame.currentPlayer.name}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        BadgeChip("RESUME", LudoGreen, Color.White)
+                        BadgeChip(s.resumeBadge, LudoGreen, Color.White)
                     }
                 }
             }
@@ -563,12 +566,12 @@ fun HomeScreen(
             Spacer(Modifier.height(20.dp))
 
             // ── GAME MODES (Only Real Playable Modes) ──
-            SectionHeading(title = "Game Modes", icon = Icons.Rounded.PlayArrow)
+            SectionHeading(title = s.gameModes, icon = Icons.Rounded.PlayArrow)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 HomeModeTile(
-                    title = "Computer Battle",
-                    subtitle = "Smart AI Bots",
+                    title = s.computerBattle,
+                    subtitle = s.smartAiBots,
                     icon = Icons.Rounded.SmartToy,
                     accent = LudoBlue,
                     onClick = onComputerModeClick,
@@ -576,8 +579,8 @@ fun HomeScreen(
                     testTag = "home_computer_mode_card",
                 )
                 HomeModeTile(
-                    title = "Pass & Play",
-                    subtitle = "2–4 Local Players",
+                    title = s.passAndPlay,
+                    subtitle = s.localPlayers2To4,
                     icon = Icons.Rounded.People,
                     accent = LudoRed,
                     onClick = onLocalMultiplayerClick,
@@ -588,8 +591,8 @@ fun HomeScreen(
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 HomeModeTile(
-                    title = "Quick Play",
-                    subtitle = "Instant 1v1 Match",
+                    title = s.quickPlay,
+                    subtitle = s.instant1v1,
                     icon = Icons.Rounded.Bolt,
                     accent = LudoGreen,
                     onClick = onQuickPlayClick,
@@ -597,11 +600,11 @@ fun HomeScreen(
                     testTag = "quick_play_button",
                 )
                 HomeModeTile(
-                    title = "Online Play",
-                    subtitle = "Coming Soon",
+                    title = s.onlinePlay,
+                    subtitle = s.comingSoon,
                     icon = Icons.Rounded.Public,
                     accent = VibrantViolet,
-                    badge = "SOON",
+                    badge = s.soonBadge,
                     onClick = onFriendsClick,
                     modifier = Modifier.weight(1f),
                     testTag = "home_friends_mode_card",
@@ -629,15 +632,15 @@ fun HomeScreen(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.MenuBook,
-                            contentDescription = "How to play",
+                            contentDescription = s.howToPlay,
                             tint = VibrantVioletLight,
                             modifier = Modifier.size(22.dp),
                         )
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("How to Play", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text("Rules, safe stars & capture bonuses", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(s.howToPlay, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(s.rulesSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -23,9 +23,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ludopeak.game.ads.AdManager
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import com.ludopeak.game.game.GameMode
 import com.ludopeak.game.ui.LudoScreen
 import com.ludopeak.game.ui.LudoUiState
@@ -55,6 +52,8 @@ import com.ludopeak.game.ui.screens.SettingsScreen
 import com.ludopeak.game.ui.screens.SplashScreen
 import com.ludopeak.game.ui.screens.StatsScreen
 import com.ludopeak.game.analytics.AnalyticsTracker
+import com.ludopeak.game.i18n.ProvideAppLanguage
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.ui.theme.LudoKingdomTheme
 
 class MainActivity : ComponentActivity() {
@@ -78,13 +77,15 @@ fun LudoKingdomRoot(
     val state by vm.uiState.collectAsStateWithLifecycle()
 
     LudoKingdomTheme(themeMode = state.settings.themeMode) {
-        when (val load = state.loadState) {
-            UiLoadState.Loading -> RoyalLoadingView()
-            is UiLoadState.Error -> RoyalErrorView(
-                message = load.message,
-                onRetry = vm::loadLocalData,
-            )
-            UiLoadState.Ready -> LudoKingdomApp(vm = vm, state = state, adManager = adManager)
+        ProvideAppLanguage(language = state.settings.language) {
+            when (val load = state.loadState) {
+                UiLoadState.Loading -> RoyalLoadingView()
+                is UiLoadState.Error -> RoyalErrorView(
+                    message = load.message,
+                    onRetry = vm::loadLocalData,
+                )
+                UiLoadState.Ready -> LudoKingdomApp(vm = vm, state = state, adManager = adManager)
+            }
         }
     }
 }
@@ -100,17 +101,6 @@ fun LudoKingdomApp(
     val isRewardedAdReady by adManager.isRewardedReady.collectAsStateWithLifecycle()
     val isRewardedInterstitialReady by adManager.isRewardedInterstitialReady.collectAsStateWithLifecycle()
 
-    DisposableEffect(vm) {
-        val auth = try { Firebase.auth } catch (_: Throwable) { null }
-        val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-            vm.onCloudAuthChanged(firebaseAuth.currentUser?.email)
-        }
-        auth?.addAuthStateListener(listener)
-        onDispose {
-            auth?.removeAuthStateListener(listener)
-        }
-    }
-
     LaunchedEffect(state.currentScreen) {
         AnalyticsTracker.logScreenView(context, state.currentScreen)
     }
@@ -124,9 +114,6 @@ fun LudoKingdomApp(
     LaunchedEffect(state.lastMatchSummary?.matchId) {
         state.lastMatchSummary?.matchId?.let { matchId ->
             adManager.recordMatchCompleted(matchId)
-            if (!state.cloudUserEmail.isNullOrBlank() && state.isOnline) {
-                vm.syncWithCloud()
-            }
         }
     }
 
@@ -246,15 +233,6 @@ fun LudoKingdomApp(
                     profile = state.profile,
                     stats = state.stats,
                     themeMode = state.settings.themeMode,
-                    isOnline = state.isOnline,
-                    cloudUserEmail = state.cloudUserEmail,
-                    isCloudSyncing = state.isCloudSyncing,
-                    cloudSyncMessage = state.cloudSyncMessage,
-                    onCloudAuthChanged = {
-                        vm.onCloudAuthChanged(runCatching { Firebase.auth.currentUser?.email }.getOrNull())
-                    },
-                    onCloudSyncNow = vm::syncWithCloud,
-                    onCloudAuthError = vm::onCloudAuthError,
                     onSaveProfile = vm::updateProfile,
                     onSelectTheme = vm::setThemeMode,
                     onOpenStats = { vm.navigateTo(LudoScreen.STATS) },
@@ -375,6 +353,7 @@ fun LudoKingdomApp(
                         vm.updateProfile(state.profile.nickname, avatarId)
                     },
                     onSelectTheme = vm::setThemeMode,
+                    onSelectLanguage = vm::setLanguage,
                     onSelectBoardTheme = vm::setBoardTheme,
                     onSelectDiceStyle = vm::setDiceStyle,
                     onSelectTokenStyle = vm::setTokenStyle,
@@ -436,10 +415,11 @@ fun LudoKingdomApp(
     }
 
     if (state.showRestartConfirmDialog) {
+        val strings = tr()
         ConfirmActionDialog(
-            title = "Restart Match?",
+            title = strings.restartMatchTitle,
             message = "Current board progress will be lost and a fresh match will start with the same players.",
-            confirmText = "Restart",
+            confirmText = strings.restart,
             onConfirm = vm::confirmRestart,
             onDismiss = vm::dismissRestartConfirm,
             isDestructive = true,

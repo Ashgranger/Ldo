@@ -76,6 +76,8 @@ import com.ludopeak.game.R
 import com.ludopeak.game.data.PlayerStats
 import com.ludopeak.game.game.MatchSummary
 import com.ludopeak.game.game.formatMatchDuration
+import com.ludopeak.game.i18n.gameModeLabel
+import com.ludopeak.game.i18n.tr
 import com.ludopeak.game.ui.components.BadgeChip
 import com.ludopeak.game.ui.components.PlayerAvatarBadge
 import com.ludopeak.game.ui.components.RoyalBackdrop
@@ -119,6 +121,7 @@ fun ResultScreen(
     onPlayAgain: () -> Unit,
     onGoHome: () -> Unit,
 ) {
+    val s = tr()
     val winnerPalette = summary.winnerColor.palette()
     val showCelebration = summary.isLocalMatch || summary.humanWon
 
@@ -162,9 +165,9 @@ fun ResultScreen(
     }
 
     val titleText = when {
-        summary.isLocalMatch -> "MATCH COMPLETE!"
-        summary.humanWon -> "VICTORY!"
-        else -> "DEFEAT"
+        summary.isLocalMatch -> s.matchCompleteTitle
+        summary.humanWon -> s.victoryTitle
+        else -> s.defeatTitle
     }
     val titleColor = when {
         summary.isLocalMatch -> RoyalGoldBright
@@ -221,7 +224,7 @@ fun ResultScreen(
                     contentColor = Color.White,
                 )
                 BadgeChip(
-                    text = summary.mode.label.uppercase(),
+                    text = gameModeLabel(summary.mode, s).uppercase(),
                     containerColor = winnerPalette.primary,
                     contentColor = winnerPalette.onPrimary,
                 )
@@ -294,7 +297,7 @@ fun ResultScreen(
                         .border(1.5.dp, Color.White, CircleShape),
                 )
                 Text(
-                    text = "Winner: ${summary.winnerName} • ${summary.winnerColor.displayName}",
+                    text = "${s.winnerLabel}: ${summary.winnerName} • ${summary.winnerColor.displayName}",
                     style = MaterialTheme.typography.labelLarge,
                     color = winnerPalette.light,
                 )
@@ -337,7 +340,7 @@ fun ResultScreen(
                         Icon(Icons.Rounded.Tag, contentDescription = null, tint = RoyalGoldBright, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            text = "${summary.totalTurns} turns",
+                            text = "${summary.totalTurns} ${s.turnsWord}",
                             style = MaterialTheme.typography.labelLarge,
                             color = IvoryText,
                         )
@@ -377,13 +380,13 @@ fun ResultScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "LEVEL UP!",
+                                text = s.levelUp,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = RoyalGoldBright,
                                 fontWeight = FontWeight.ExtraBold,
                             )
                             Text(
-                                text = "Level ${summary.levelBefore} → Level ${summary.levelAfter}",
+                                text = "${s.levelWord} ${summary.levelBefore} → ${s.levelWord} ${summary.levelAfter}",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = Color.White,
                             )
@@ -547,9 +550,9 @@ fun ResultScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = RoyalGoldBright, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Final Standings", style = MaterialTheme.typography.titleLarge, color = RoyalGoldBright)
+                        Text(s.finalStandings, style = MaterialTheme.typography.titleLarge, color = RoyalGoldBright)
                         Spacer(Modifier.weight(1f))
-                        Text("${summary.players.size} players", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${summary.players.size} ${s.playersSuffix}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.height(12.dp))
                     summary.players.forEach { pr ->
@@ -652,7 +655,7 @@ fun ResultScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 RoyalGlossButton(
-                    text = "Home",
+                    text = s.navHome,
                     icon = Icons.Rounded.Home,
                     onClick = onGoHome,
                     gradientColors = listOf(RoyalNavySurface, RoyalNavyDark),
@@ -662,7 +665,7 @@ fun ResultScreen(
                     testTag = "result_home_button",
                 )
                 RoyalGlossButton(
-                    text = "Play Again",
+                    text = s.playAgain,
                     icon = Icons.Rounded.Refresh,
                     onClick = onPlayAgain,
                     height = 54.dp,

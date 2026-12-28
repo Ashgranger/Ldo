@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Ludo Peak</string>
+    <string name="tagline">Juego de mesa clásico</string>
+    <string name="coming_soon">Próximamente</string>
+</resources>

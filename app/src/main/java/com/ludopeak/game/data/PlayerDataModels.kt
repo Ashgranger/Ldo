@@ -127,12 +127,31 @@ enum class TokenStyle(
     CLASSIC_MATTE("Classic Matte", "Traditional solid pawn"),
 }
 
+enum class AppLanguage(
+    val code: String,
+    val nativeName: String,
+    val englishName: String,
+    val isRtl: Boolean = false,
+) {
+    ENGLISH("en", "English", "English"),
+    HINDI("hi", "हिन्दी", "Hindi"),
+    SPANISH("es", "Español", "Spanish"),
+    PORTUGUESE("pt", "Português", "Portuguese"),
+    ARABIC("ar", "العربية", "Arabic", isRtl = true),
+    FRENCH("fr", "Français", "French"),
+    INDONESIAN("id", "Bahasa Indonesia", "Indonesian"),
+    GERMAN("de", "Deutsch", "German"),
+    RUSSIAN("ru", "Русский", "Russian"),
+    BENGALI("bn", "বাংলা", "Bengali"),
+}
+
 @JsonClass(generateAdapter = true)
 data class GameSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val boardTheme: BoardTheme = BoardTheme.CLASSIC_ROYAL,
     val diceStyle: DiceStyle = DiceStyle.CLASSIC_IVORY,
     val tokenStyle: TokenStyle = TokenStyle.ROYAL_JEWEL,
+    val language: AppLanguage = AppLanguage.ENGLISH,
     val defaultGameMode: com.ludopeak.game.game.GameMode = com.ludopeak.game.game.GameMode.COMPUTER,
     val defaultAiDifficulty: com.ludopeak.game.game.AiDifficulty = com.ludopeak.game.game.AiDifficulty.MEDIUM,
     val masterVolume: Float = 1.0f,
