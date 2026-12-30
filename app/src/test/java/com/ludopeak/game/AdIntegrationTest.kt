@@ -87,6 +87,27 @@ class AdIntegrationTest {
     }
 
     @Test
+    fun playInterstitial_allowsFirstClickEnforcesCooldownAndContinuesWhenUnavailable() {
+        val controller = AdFrequencyController()
+        assertTrue(controller.canShowPlayInterstitial(nowMs = 1_000L, isOnline = true, adReady = true))
+        assertFalse(controller.canShowPlayInterstitial(nowMs = 1_000L, isOnline = false, adReady = true))
+        assertFalse(controller.canShowPlayInterstitial(nowMs = 1_000L, isOnline = true, adReady = false))
+
+        controller.markInterstitialShown(nowMs = 10_000L)
+        assertFalse(controller.canShowPlayInterstitial(nowMs = 54_999L, isOnline = true, adReady = true))
+        assertTrue(controller.canShowPlayInterstitial(nowMs = 55_000L, isOnline = true, adReady = true))
+
+        val manager = AdManager()
+        var continued = 0
+        manager.showInterstitialOnPlay(
+            activity = null,
+            isOnline = true,
+            onContinue = { continued++ },
+        )
+        assertEquals(1, continued)
+    }
+
+    @Test
     fun adManager_rewardedAdNeverFakeGrantsWhenOfflineOrUnavailable() {
         val manager = AdManager()
         var rewarded = false

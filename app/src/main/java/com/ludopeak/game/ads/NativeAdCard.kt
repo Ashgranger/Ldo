@@ -33,7 +33,11 @@ import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.VideoController
+import com.google.android.gms.ads.VideoOptions
+import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.ludopeak.game.BuildConfig
 
@@ -47,6 +51,43 @@ fun NativeAdCard(
     isOnline: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    NativeAdCardInternal(
+        isOnline = isOnline,
+        showVideoMedia = false,
+        startMuted = true,
+        testTagName = "native_ad_card",
+        modifier = modifier,
+    )
+}
+
+/**
+ * Policy-compliant AdMob Native Video Ad card configured to start muted.
+ * Displays a 16:9 MediaView (>= 120.dp height per AdMob video requirements), clear "Ad" badge,
+ * icon, headline, body, and CTA button. Auto-collapses when offline, in previews, or on failure.
+ */
+@Composable
+fun NativeVideoAdCard(
+    isOnline: Boolean,
+    startMuted: Boolean = true,
+    modifier: Modifier = Modifier,
+) {
+    NativeAdCardInternal(
+        isOnline = isOnline,
+        showVideoMedia = true,
+        startMuted = startMuted,
+        testTagName = "native_video_ad_card",
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun NativeAdCardInternal(
+    isOnline: Boolean,
+    showVideoMedia: Boolean,
+    startMuted: Boolean,
+    testTagName: String,
+    modifier: Modifier = Modifier,
+) {
     if (!isOnline || LocalInspectionMode.current) return
 
     val context = LocalContext.current
@@ -58,15 +99,23 @@ fun NativeAdCard(
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
     val primaryColor = MaterialTheme.colorScheme.primary.toArgb()
 
-    DisposableEffect(context, isOnline) {
+    DisposableEffect(context, isOnline, showVideoMedia, startMuted) {
         var activeAd: NativeAd? = null
         var disposed = false
         try {
-            val loader = AdLoader.Builder(context, BuildConfig.ADMOB_NATIVE_UNIT_ID)
+            val builder = AdLoader.Builder(context, BuildConfig.ADMOB_NATIVE_UNIT_ID)
                 .forNativeAd { ad ->
                     if (disposed) {
                         ad.destroy()
                     } else {
+                        if (showVideoMedia && startMuted) {
+                            runCatching {
+                                val vc = ad.mediaContent?.videoController
+                                if (vc != null && vc.hasVideoContent()) {
+                                    vc.mute(true)
+                                }
+                            }
+                        }
                         activeAd?.destroy()
                         activeAd = ad
                         loadedAd = ad
@@ -80,8 +129,20 @@ fun NativeAdCard(
                         Log.d("LudoNativeAd", "Native ad failed to load: ${error.message}")
                     }
                 })
-                .build()
-            loader.loadAd(AdRequest.Builder().build())
+
+            if (showVideoMedia) {
+                val videoOptions = VideoOptions.Builder()
+                    .setStartMuted(startMuted)
+                    .setCustomControlsRequested(false)
+                    .build()
+                val adOptions = NativeAdOptions.Builder()
+                    .setMediaAspectRatio(NativeAdOptions.NATIVE_MEDIA_ASPECT_RATIO_LANDSCAPE)
+                    .setVideoOptions(videoOptions)
+                    .build()
+                builder.withNativeAdOptions(adOptions)
+            }
+
+            builder.build().loadAd(AdRequest.Builder().build())
         } catch (t: Throwable) {
             Log.w("LudoNativeAd", "Native ad load skipped: ${t.message}")
         }
@@ -94,16 +155,13 @@ fun NativeAdCard(
         }
     }
 
-    val nativeAd = loadedAd
-    if (nativeAd == null) {
-        return
-    }
+    val nativeAd = loadedAd ?: return
 
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .testTag("native_ad_card"),
+            .testTag(testTagName),
         factory = { ctx ->
             fun dp(value: Int): Int = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
@@ -195,6 +253,28 @@ fun NativeAdCard(
             headerRow.addView(iconView)
             headerRow.addView(textColumn)
 
+            root.addView(headerRow)
+
+            if (showVideoMedia) {
+                val mediaView = MediaView(ctx).apply {
+                    id = View.generateViewId()
+                    setImageScaleType(ImageView.ScaleType.CENTER_CROP)
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(12).toFloat()
+                        setColor(AndroidColor.parseColor("#11131C"))
+                    }
+                    clipToOutline = true
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(196),
+                    ).apply {
+                        topMargin = dp(10)
+                    }
+                }
+                root.addView(mediaView)
+                adView.mediaView = mediaView
+            }
+
             val ctaButton = Button(ctx).apply {
                 id = View.generateViewId()
                 textSize = 13f
@@ -213,7 +293,6 @@ fun NativeAdCard(
                 }
             }
 
-            root.addView(headerRow)
             root.addView(ctaButton)
             adView.addView(root)
 
@@ -244,6 +323,30 @@ fun NativeAdCard(
                 iconView?.setImageDrawable(iconDrawable)
             } else {
                 iconView?.visibility = View.GONE
+            }
+
+            if (showVideoMedia) {
+                val mediaView = adView.mediaView
+                val mediaContent = nativeAd.mediaContent
+                if (mediaView != null && mediaContent != null) {
+                    mediaView.visibility = View.VISIBLE
+                    mediaView.mediaContent = mediaContent
+                    if (startMuted) {
+                        runCatching {
+                            val vc = mediaContent.videoController
+                            if (vc.hasVideoContent()) {
+                                vc.mute(true)
+                                vc.videoLifecycleCallbacks = object : VideoController.VideoLifecycleCallbacks() {
+                                    override fun onVideoStart() {
+                                        runCatching { vc.mute(true) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    mediaView?.visibility = View.GONE
+                }
             }
 
             if (nativeAd.callToAction.isNullOrBlank()) {

@@ -188,12 +188,52 @@ class AdManager(
         nowMs: Long = System.currentTimeMillis(),
         onContinue: () -> Unit,
     ) {
-        val ad = interstitialAd
         val eligible = frequencyController.canShowInterstitial(
             nowMs = nowMs,
             isOnline = isOnline,
-            adReady = ad != null,
+            adReady = interstitialAd != null,
         )
+        presentInterstitial(
+            activity = activity,
+            isOnline = isOnline,
+            eligible = eligible,
+            nowMs = nowMs,
+            onContinue = onContinue,
+        )
+    }
+
+    /**
+     * Shows a cooldown-protected interstitial when the user taps Play.
+     * Guarantees [onContinue] is invoked exactly once so navigation is never blocked.
+     */
+    fun showInterstitialOnPlay(
+        activity: Activity?,
+        isOnline: Boolean,
+        nowMs: Long = System.currentTimeMillis(),
+        onContinue: () -> Unit,
+    ) {
+        val eligible = frequencyController.canShowPlayInterstitial(
+            nowMs = nowMs,
+            isOnline = isOnline,
+            adReady = interstitialAd != null,
+        )
+        presentInterstitial(
+            activity = activity,
+            isOnline = isOnline,
+            eligible = eligible,
+            nowMs = nowMs,
+            onContinue = onContinue,
+        )
+    }
+
+    private fun presentInterstitial(
+        activity: Activity?,
+        isOnline: Boolean,
+        eligible: Boolean,
+        nowMs: Long,
+        onContinue: () -> Unit,
+    ) {
+        val ad = interstitialAd
         if (!eligible || activity == null || ad == null) {
             if (isOnline && activity != null && ad == null) {
                 loadInterstitial(activity.applicationContext)

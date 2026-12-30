@@ -50,6 +50,19 @@ class AdFrequencyController(
         return true
     }
 
+    /** Returns true when online, ready, and cooled down for an interstitial on tapping Play. */
+    fun canShowPlayInterstitial(
+        nowMs: Long,
+        isOnline: Boolean,
+        adReady: Boolean,
+    ): Boolean {
+        if (!isOnline || !adReady) return false
+        if (lastFullScreenAdShownAtMs > 0L && (nowMs - lastFullScreenAdShownAtMs) < cooldownMs) {
+            return false
+        }
+        return true
+    }
+
     /** Records any full-screen ad shown (rewarded or rewarded interstitial) against this match's cap. */
     fun markFullScreenAdShown(nowMs: Long) {
         adsShownThisMatch += 1

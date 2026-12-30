@@ -163,14 +163,20 @@ fun LudoKingdomApp(
                     savedGame = state.savedGame,
                     onEditProfile = { vm.navigateTo(LudoScreen.PROFILE) },
                     onOpenDailyReward = { vm.navigateTo(LudoScreen.REWARDS) },
-                    onPlayClick = { vm.navigateTo(LudoScreen.MODE_SELECT) },
+                    onPlayClick = {
+                        adManager.showInterstitialOnPlay(
+                            activity = activity,
+                            isOnline = state.isOnline,
+                            onContinue = { vm.navigateTo(LudoScreen.MODE_SELECT) },
+                        )
+                    },
                     onQuickPlayClick = vm::startQuickPlay,
                     onComputerModeClick = { vm.selectModeForSetup(GameMode.COMPUTER) },
                     onLocalMultiplayerClick = { vm.selectModeForSetup(GameMode.LOCAL) },
                     onFriendsClick = vm::openComingSoon,
                     onResumeGame = vm::resumeSavedGame,
-                    onOpenRules = { vm.navigateTo(LudoScreen.RULES) },
                     onOpenSettings = { vm.navigateTo(LudoScreen.SETTINGS) },
+                    isOnline = state.isOnline,
                 )
 
                 LudoScreen.MODE_SELECT -> ModeSelectScreen(

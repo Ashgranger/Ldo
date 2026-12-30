@@ -38,9 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
@@ -321,8 +319,8 @@ fun HomeScreen(
     onLocalMultiplayerClick: () -> Unit,
     onFriendsClick: () -> Unit,
     onResumeGame: () -> Unit,
-    onOpenRules: () -> Unit,
     onOpenSettings: () -> Unit,
+    isOnline: Boolean = true,
 ) {
     val s = tr()
     val isDark = LocalIsDarkTheme.current
@@ -613,38 +611,12 @@ fun HomeScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            // ── HOW TO PLAY ──
-            InteractiveScaleCard(
-                borderColor = MaterialTheme.colorScheme.outline,
-                onClick = onOpenRules,
-                modifier = Modifier.fillMaxWidth().testTag("home_rules_button"),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(14.dp),
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(VibrantViolet.copy(alpha = 0.22f)),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.MenuBook,
-                            contentDescription = s.howToPlay,
-                            tint = VibrantVioletLight,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(s.howToPlay, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text(s.rulesSubtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            // ── NATIVE VIDEO AD (MUTED) ──
+            com.ludopeak.game.ads.NativeVideoAdCard(
+                isOnline = isOnline,
+                startMuted = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             Spacer(Modifier.height(14.dp))
         }

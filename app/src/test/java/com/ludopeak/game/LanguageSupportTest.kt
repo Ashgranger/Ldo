@@ -82,7 +82,6 @@ class LanguageSupportTest {
                         onLocalMultiplayerClick = {},
                         onFriendsClick = {},
                         onResumeGame = {},
-                        onOpenRules = {},
                         onOpenSettings = {},
                     )
                 }
