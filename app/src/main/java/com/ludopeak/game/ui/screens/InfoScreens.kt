@@ -1142,7 +1142,7 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.Info, contentDescription = null, tint = LudoBlue)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Ludo Peak — Privacy & Data (v1.0)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Ludo Peak — Privacy & Data (v1.1)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 "Play 100% offline with a local guest profile stored on this device — no login required. Virtual coins and themes are free and have zero monetary value.",

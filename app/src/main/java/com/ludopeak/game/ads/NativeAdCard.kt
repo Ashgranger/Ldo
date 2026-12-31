@@ -10,7 +10,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -106,8 +105,8 @@ private fun NativeAdCardInternal(
     val outlineCompose = MaterialTheme.colorScheme.outline
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface.toArgb()
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
-    val primaryColor = MaterialTheme.colorScheme.primary.toArgb()
-    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary.toArgb()
+    val ctaBlueColor = AndroidColor.parseColor("#1A73E8")
+    val ctaTextColor = AndroidColor.WHITE
 
     DisposableEffect(context, isOnline, showVideoMedia, startMuted) {
         var activeAd: NativeAd? = null
@@ -335,18 +334,22 @@ private fun NativeAdCardInternal(
 
                         val pillDrawable = GradientDrawable().apply {
                             cornerRadius = dp(999).toFloat()
-                            setColor(primaryColor)
+                            setColor(ctaBlueColor)
                         }
-                        val ctaButton = Button(ctx).apply {
+                        val ctaButton = TextView(ctx).apply {
                             id = View.generateViewId()
                             textSize = 13.5f
-                            isAllCaps = false
+                            gravity = Gravity.CENTER
                             setTypeface(typeface, Typeface.BOLD)
-                            setTextColor(onPrimaryColor)
+                            setTextColor(ctaTextColor)
+                            maxLines = 1
+                            ellipsize = TextUtils.TruncateAt.END
+                            isClickable = true
+                            isFocusable = true
                             minHeight = dp(48)
                             minimumHeight = dp(48)
+                            setPadding(dp(18), 0, dp(18), 0)
                             background = InsetDrawable(pillDrawable, 0, dp(4), 0, dp(4))
-                            stateListAnimator = null
                             layoutParams = LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 dp(48),
@@ -490,21 +493,24 @@ private fun NativeAdCardInternal(
 
                         val pillDrawable = GradientDrawable().apply {
                             cornerRadius = dp(999).toFloat()
-                            setColor(primaryColor)
+                            setColor(ctaBlueColor)
                         }
-                        val ctaButton = Button(ctx).apply {
+                        val ctaButton = TextView(ctx).apply {
                             id = View.generateViewId()
                             textSize = 12.5f
-                            isAllCaps = false
+                            gravity = Gravity.CENTER
                             setTypeface(typeface, Typeface.BOLD)
-                            setTextColor(onPrimaryColor)
-                            minWidth = dp(76)
-                            minimumWidth = dp(76)
+                            setTextColor(ctaTextColor)
+                            maxLines = 1
+                            ellipsize = TextUtils.TruncateAt.END
+                            isClickable = true
+                            isFocusable = true
+                            minWidth = dp(78)
+                            minimumWidth = dp(78)
                             minHeight = dp(48)
                             minimumHeight = dp(48)
                             setPadding(dp(16), 0, dp(16), 0)
                             background = InsetDrawable(pillDrawable, 0, dp(6), 0, dp(6))
-                            stateListAnimator = null
                             layoutParams = LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.WRAP_CONTENT,
                                 dp(48),
@@ -536,7 +542,7 @@ private fun NativeAdCardInternal(
                     val bodyView = adView.bodyView as? TextView
                     val starRatingView = adView.starRatingView as? TextView
                     val storeView = adView.storeView as? TextView
-                    val ctaButton = adView.callToActionView as? Button
+                    val ctaButton = adView.callToActionView as? TextView
                     val mediaView = adView.mediaView
 
                     headlineView?.text = nativeAd.headline
@@ -768,21 +774,29 @@ private fun NativeAdCardInternal(
             headerRow.addView(iconView)
             headerRow.addView(textColumn)
 
-            val ctaButton = Button(ctx).apply {
+            val pillDrawable = GradientDrawable().apply {
+                cornerRadius = dp(999).toFloat()
+                setColor(ctaBlueColor)
+            }
+            val ctaButton = TextView(ctx).apply {
                 id = View.generateViewId()
                 textSize = 13f
-                isAllCaps = false
+                gravity = Gravity.CENTER
                 setTypeface(typeface, Typeface.BOLD)
-                setTextColor(AndroidColor.parseColor("#281A00"))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(12).toFloat()
-                    setColor(primaryColor)
-                }
+                setTextColor(ctaTextColor)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                isClickable = true
+                isFocusable = true
+                minHeight = dp(48)
+                minimumHeight = dp(48)
+                setPadding(dp(20), 0, dp(20), 0)
+                background = InsetDrawable(pillDrawable, 0, dp(4), 0, dp(4))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     dp(48),
                 ).apply {
-                    topMargin = dp(10)
+                    topMargin = dp(8)
                 }
             }
 
@@ -801,7 +815,7 @@ private fun NativeAdCardInternal(
             val iconView = adView.iconView as? ImageView
             val headlineView = adView.headlineView as? TextView
             val bodyView = adView.bodyView as? TextView
-            val ctaButton = adView.callToActionView as? Button
+            val ctaButton = adView.callToActionView as? TextView
 
             headlineView?.text = nativeAd.headline
             if (nativeAd.body.isNullOrBlank()) {
